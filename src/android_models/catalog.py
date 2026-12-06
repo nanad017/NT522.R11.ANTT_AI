@@ -181,6 +181,17 @@ def load_catalog(
         if root is not None:
             for view in ("classical", *VIEW_PATTERNS):
                 key = f"{view}_path"
-                if row.get(key) and not Path(row[key]).is_absolute():
-                    row[key] = str(root / row[key])
+                if row.get(key):
+                    row[key] = str(resolve_artifact_path(root, row[key]))
     return rows
+
+
+def resolve_artifact_path(root: Path, recorded_path: str | Path) -> Path:
+    path = Path(recorded_path)
+    if not path.is_absolute():
+        return root / path
+    # The distributed AndroZoo catalog records the producer's absolute mount path.
+    if "ml-fcg-by-split" in path.parts:
+        suffix = path.parts[path.parts.index("ml-fcg-by-split") + 1 :]
+        return root.joinpath(*suffix)
+    return path

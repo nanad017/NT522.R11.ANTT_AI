@@ -102,6 +102,14 @@ def load_vectorizer(path: str | Path) -> tuple[DictVectorizer, dict[str, Any]]:
     return vectorizer, metadata
 
 
+def vectorize_features(
+    vectorizer: DictVectorizer, features: Iterable[dict[str, float]]
+) -> sparse.csr_matrix:
+    matrix = vectorizer.transform(features).tocsr()
+    _validate_csr(matrix)
+    return matrix
+
+
 def transform_records(
     records: Iterable[dict[str, Any]],
     vectorizer_path: str | Path,
@@ -125,8 +133,7 @@ def transform_records(
         buffered = buffers[split]
         if not buffered:
             return
-        matrix = vectorizer.transform([row["features"] for row in buffered]).tocsr()
-        _validate_csr(matrix)
+        matrix = vectorize_features(vectorizer, [row["features"] for row in buffered])
         chunks[split].append(matrix)
         for row in buffered:
             feature_keys = set(row["features"])

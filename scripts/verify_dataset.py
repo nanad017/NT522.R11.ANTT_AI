@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
+from android_models.catalog import resolve_artifact_path
+
 
 def digest(path: Path) -> str:
     value = hashlib.sha256()
@@ -33,14 +35,14 @@ def main() -> None:
         errors.append("catalog row count or SHA uniqueness failed")
     for row in rows:
         for key in ("classical_path", "fcg_path"):
-            path = root / row[key]
-            if not path.is_file():
+            path = resolve_artifact_path(root, row[key]) if row.get(key) else None
+            if path is None or not path.is_file():
                 errors.append(f"missing {key}: {path}")
     verified = 0
     if args.full_checksum:
         for line in (root / "metadata/checksums.sha256").read_text().splitlines():
             expected, relative = line.split("  ", 1)
-            if digest(root / relative) != expected:
+            if digest(resolve_artifact_path(root, relative)) != expected:
                 errors.append(f"checksum mismatch: {relative}")
             verified += 1
     report = {

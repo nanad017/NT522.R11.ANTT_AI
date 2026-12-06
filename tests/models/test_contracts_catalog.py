@@ -52,3 +52,21 @@ def test_catalog_resolves_relative_artifact_paths(tmp_path: Path) -> None:
         {**row, "fcg_path": str(root / "train/graph.npz")}
     ]
 
+
+def test_catalog_relocates_published_archives(tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog.parquet"
+    root = tmp_path / "renamed-archive"
+    row = {
+        "apk_sha256": "a" * 64,
+        "fcg_path": "/home/rl/Data/work/ml-fcg-by-split/validation/graph.npz",
+        "classical_path": "/home/rl/Data/work/ml-fcg-by-split/validation/classical-records.json",
+    }
+    pq.write_table(pa.Table.from_pylist([row]), catalog)
+    assert load_catalog(catalog, artifact_root=root) == [
+        {
+            **row,
+            "fcg_path": str(root / "validation/graph.npz"),
+            "classical_path": str(root / "validation/classical-records.json"),
+        }
+    ]
+

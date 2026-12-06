@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import sparse
+from sklearn.feature_extraction import DictVectorizer
 from sklearn.preprocessing import MaxAbsScaler
 
 from android_models.features.classical import (
@@ -18,6 +19,7 @@ from android_models.models.classical import (
     model_scores,
     save_classical,
 )
+from scripts.explain import classical_scorer
 
 
 def test_train_only_sparse_vectorizer_and_order(synthetic_catalog, tmp_path: Path) -> None:
@@ -53,6 +55,19 @@ def test_safe_classical_checkpoint_roundtrip(tmp_path: Path) -> None:
         loaded, _ = load_classical(directory)
         after, _ = model_scores(loaded, kind, x)
         np.testing.assert_allclose(after, before, rtol=1e-6, atol=1e-7)
+
+
+def test_random_forest_explanations_use_compatible_sparse_indices() -> None:
+    column = "security.concept::sms"
+    records = [{column: 0.0}, {column: 1.0}]
+    vectorizer = DictVectorizer(dtype=np.float32).fit(records)
+    model = create_classical("random_forest", {"n_estimators": 5}, seed=13)
+    training = sparse.csr_matrix(np.array([[0.0], [1.0]], dtype=np.float32))
+    model.fit(training, [0, 1])
+    score = classical_scorer(model, "random_forest", vectorizer, records[1], ("sms",))
+
+    assert score(frozenset()) == model.predict_proba(training[1])[:, 1].item()
+    assert score(frozenset({"sms"})) == model.predict_proba(training[0])[:, 1].item()
 
 
 def test_linear_svm_accepts_convergence_controls() -> None:
