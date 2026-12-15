@@ -4,10 +4,12 @@
 - Validation: năm 2022, 584 mẫu usable.
 - Test: năm 2023–2026, 903 mẫu usable.
 
-Vocabulary, scaler, embedding và tham số model chỉ được fit trên train. Best
-epoch, hyperparameter và threshold chỉ được chọn trên validation. Test chỉ được
-dùng một lần sau khi mọi lựa chọn đã khóa. Split được join theo SHA-256 từ
-manifest, không suy ra bằng cách quét thư mục.
+Vocabulary, scaler, embedding và tham số mô hình chỉ được fit trên train.
+Công thức GNN hiện tại khóa trước 16 epoch và dùng checkpoint cuối.
+Validation 2022 dùng để khóa ngưỡng max-F1 và hiệu chỉnh xác suất cho XAI.
+Khóa cấu hình trước khi đánh giá trên test. Các run early stopping cũ
+được lưu trong [archive](../archive/early-stopping-v1/README.md).
+Split được join theo SHA-256 từ manifest.
 
 Manifest ban đầu có 10.000 APK; 145 APK thiếu đồng thời classical record hoặc
 FCG hợp lệ và được ghi trong `data/processed/metadata/exclusions.parquet`. Vì vậy

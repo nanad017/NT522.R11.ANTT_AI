@@ -46,7 +46,8 @@ def create_classical(kind: str, params: dict[str, Any], seed: int):
             random_state=seed,
         )
     if kind == "xgboost":
-        early_stopping = params.get("early_stopping_rounds", 20)
+        # Fixed rounds by default: validation only sets the threshold (owner decision 10/12/2026).
+        early_stopping = params.get("early_stopping_rounds")
         return XGBClassifier(
             objective="binary:logistic",
             eval_metric="aucpr",

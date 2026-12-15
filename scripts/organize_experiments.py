@@ -113,6 +113,8 @@ def run_row(
         "test_f1": metrics["f1"],
         "test_precision": metrics["precision"],
         "test_recall": metrics["recall_tpr"],
+        "test_tpr": metrics["recall_tpr"],
+        "test_fpr": metrics["fpr"],
         "test_specificity": metrics["specificity_tnr"],
         "test_mcc": metrics["mcc"],
         "tn": metrics["confusion_matrix"]["tn"],
@@ -128,9 +130,13 @@ def main() -> None:
     for model, runs in RUNS.items():
         for seed, run_id in runs.items():
             rows.append(run_row(model, seed, run_id, REPO / "experiments" / model / f"seed_{seed}"))
+    write_reports(rows)
+
+
+def write_reports(rows):
     fields = list(rows[0])
     with (REPO / "results/all-runs.csv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
 
@@ -140,14 +146,14 @@ def main() -> None:
     summary = []
     for model, model_rows in grouped.items():
         record: dict = {"model": model, "completed_seeds": "13,42,2026"}
-        for field in ("test_pr_auc", "test_roc_auc", "test_f1", "test_mcc"):
+        for field in ("test_pr_auc", "test_roc_auc", "test_f1", "test_mcc", "test_tpr", "test_fpr"):
             values = [float(row[field]) for row in model_rows]
             record[f"{field}_mean"] = statistics.mean(values)
             record[f"{field}_std"] = statistics.pstdev(values)
         summary.append(record)
     summary_fields = list(summary[0])
     with (REPO / "results/summary-by-model.csv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=summary_fields)
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=summary_fields)
         writer.writeheader()
         writer.writerows(summary)
 
@@ -157,8 +163,8 @@ def main() -> None:
         "Protocol: train 2019–2021, validation 2022, frozen test 2023–2026.",
         "Usable cohort: 9,855/10,000; test coverage: 903/978.",
         "",
-        "| Model | Seeds | PR-AUC mean ± std | ROC-AUC mean ± std | F1 mean ± std | MCC mean ± std |",
-        "|---|---|---:|---:|---:|---:|",
+        "| Model | Seeds | PR-AUC mean ± std | ROC-AUC mean ± std | F1 mean ± std | MCC mean ± std | TPR mean ± std | FPR mean ± std |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     for row in summary:
         lines.append(
@@ -166,7 +172,9 @@ def main() -> None:
             f"{row['test_pr_auc_mean']:.6f} ± {row['test_pr_auc_std']:.6f} | "
             f"{row['test_roc_auc_mean']:.6f} ± {row['test_roc_auc_std']:.6f} | "
             f"{row['test_f1_mean']:.6f} ± {row['test_f1_std']:.6f} | "
-            f"{row['test_mcc_mean']:.6f} ± {row['test_mcc_std']:.6f} |"
+            f"{row['test_mcc_mean']:.6f} ± {row['test_mcc_std']:.6f} | "
+            f"{row['test_tpr_mean']:.6f} ± {row['test_tpr_std']:.6f} | "
+            f"{row['test_fpr_mean']:.6f} ± {row['test_fpr_std']:.6f} |"
         )
     lines.extend(
         [

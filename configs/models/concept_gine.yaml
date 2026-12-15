@@ -1,0 +1,24 @@
+seeds: [13, 42, 2026]
+concept_gine:
+  hidden_dim: 64
+  dropout: 0.2
+  heads: 2
+  train_eps: true
+  add_self_loops: true
+  gsat_temperature: 1.0
+  use_onehop_concept_pool: true
+  learning_rate: 0.001
+  weight_decay: 0.001
+  epochs: 50
+  patience: 8
+  gradient_clip: 2.0
+  max_nodes_per_batch: 50000
+  max_edges_per_batch: 200000
+  num_workers: 0
+  gsat_prior_r: 0.15
+  lambda_gsat: 0.15
+  lambda_concept_aux: 0.5
+  lambda_context_l2: 0.05
+  opcode_drop_prob: 0.4
+  label_smoothing: 0.05
+  cosine_lr: true

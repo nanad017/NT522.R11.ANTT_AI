@@ -270,7 +270,7 @@ Mục tiêu: nonlinear tree baseline trên cùng source feature.
 - Không convert toàn bộ CSR sang dense. Nếu implementation bắt buộc dense, phải estimate bytes trước và fail-fast khi vượt budget.
 - Lưu impurity importance chỉ như diagnostic; thêm permutation importance trên validation nếu khả thi.
 
-Acceptance: có preflight RAM, không OOM ở smoke/pilot, probability hữu hạn trong `[0,1]`, deterministic theo seed.
+Acceptance: có preflight RAM, không OOM ở smoke/pilot, probability hữu hạn trong `[0,1]`, cố định seed; GNN trên GPU theo công thức epoch cố định không bật chế độ deterministic (chậm 3,3×, xem LESSON_OP.md), nên tái lập mô hình bằng checkpoint đầy đủ mỗi epoch thay vì huấn luyện lại.
 
 ### 7.4. XGBoost
 

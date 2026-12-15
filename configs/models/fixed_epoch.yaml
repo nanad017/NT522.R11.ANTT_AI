@@ -1,0 +1,69 @@
+# Uniform fixed-epoch recipe for every GNN (owner decision 10/12/2026); see
+# src/android_models/training/fast_gnn.py. Validation is not read during training.
+seeds: [13, 42, 2026]
+fixed_epoch:
+  epochs: 16            # first epoch where the mean train-loss drop < 1 % of the initial loss (12 earlier runs)
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  lr_schedule: cosine
+  gradient_clip: 2.0
+  max_nodes_per_batch: 50000
+  max_edges_per_batch: 200000
+  hidden_dim: 64
+  layers: 2
+  dropout: 0.2
+  heads: 2
+  train_eps: true
+  add_self_loops: true
+  amp: false            # Kaggle pilot 10/12: GAT 597 s vs 600 s per epoch, no gain -> fp32
+  deterministic: false  # Kaggle pilot 10/12: GINE 183 s vs 602 s per epoch (3.3x); exact models kept via per-epoch checkpoints
+  prefetch: 4
+  save_every_epoch: true  # full checkpoint per epoch in checkpoints/epochs/epoch_XX/ (analysis/resume only; official = final epoch)
+  torch_num_threads: 2
+
+# Method-specific options (training/concept_fixed.py). The recipe above is shared; these only
+# describe the method. concept_gine_pg inherits concept_gine and switches on the PG components
+# (each can be turned off per job for ablation, e.g. concept_gine_pg:13:group_dro=false).
+methods:
+  concept_gine:
+    gsat_temperature: 1.0
+    use_onehop_concept_pool: true
+    gsat_prior_r: 0.15
+    gsat_anneal_epochs: 10
+    lambda_gsat: 0.15
+    lambda_concept_aux: 0.5
+    lambda_context_l2: 0.05
+    opcode_drop_prob: 0.4
+  concept_gine_pg:
+    pack_concept: true
+    pack_columns: [node_type.internal, missing.code]
+    rho_mode: presence
+    group_dro: true
+    dro_step: 0.01
+    packed_node_cut: 1000
+    lambda_consistency: 0.1
+  gcn_mean: {hidden_dim: 64, top_fraction: 0.0, mean_weight: 1.0, concepts: false}
+  gcn_top: {hidden_dim: 64, top_fraction: 0.05, mean_weight: 0.5, concepts: false}
+  gcn_concept: {hidden_dim: 64, top_fraction: 0.05, mean_weight: 0.5, concepts: true}
+  gcn_concept48: {hidden_dim: 48, top_fraction: 0.05, mean_weight: 0.5, concepts: true}
+  gcn48: {hidden_dim: 48}
+  gcn_concept32: {hidden_dim: 32, top_fraction: 0.05, mean_weight: 0.5, concepts: true}
+  gcn32: {hidden_dim: 32}
+  gcn_concept_mean: {hidden_dim: 64, top_fraction: 0.0, mean_weight: 1.0, concepts: true}
+  gcn_concept01: {hidden_dim: 64, top_fraction: 0.01, mean_weight: 0.5, concepts: true}
+  gcn_concept10: {hidden_dim: 64, top_fraction: 0.10, mean_weight: 0.5, concepts: true}
+  gcn_res64: {hidden_dim: 64, residual: true, rank_weight: 0.0}
+  gcn_rank64: {hidden_dim: 64, residual: false, rank_weight: 0.5}
+  gcn_both64: {hidden_dim: 64, residual: true, rank_weight: 0.5}
+  gcn_res48: {hidden_dim: 48, residual: true, rank_weight: 0.0}
+  gcn_rank48: {hidden_dim: 48, residual: false, rank_weight: 0.5}
+  gcn_both48: {hidden_dim: 48, residual: true, rank_weight: 0.5}
+  gcn_res32: {hidden_dim: 32, residual: true, rank_weight: 0.0}
+  gcn_rank32: {hidden_dim: 32, residual: false, rank_weight: 0.5}
+  gcn_both32: {hidden_dim: 32, residual: true, rank_weight: 0.5}
+  gcn_res64_s01: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 0.10, residual_bound: 0.0}
+  gcn_res64_s02: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 0.20, residual_bound: 0.0}
+  gcn_res64_s035: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 0.35, residual_bound: 0.0}
+  gcn_res64_b10: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 1.0, residual_bound: 1.0}
+  gcn_res64_b20: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 1.0, residual_bound: 2.0}
+  gcn_res48_b15: {hidden_dim: 48, residual: true, rank_weight: 0.0, residual_scale: 1.0, residual_bound: 1.5}

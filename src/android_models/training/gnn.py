@@ -309,7 +309,28 @@ def load_trained_gnn(directory: str | Path, device: str = "cpu") -> tuple[Common
     metadata = json.loads((directory / "checkpoint.json").read_text())
     if metadata.get("format") != "safetensors-state-dict":
         raise ContractError("unsupported GNN checkpoint format")
-    model = CommonGNN(**metadata["model"])
+    if metadata.get("architecture") == "gsat_gine":
+        from ..models.gsat_gine import GSATGINE
+
+        model = GSATGINE(**metadata["model"])
+    elif metadata.get("architecture") == "dual_channel_gine":
+        from ..models.dual_channel_gnn import DualChannelGINE
+
+        model = DualChannelGINE(**metadata["model"])
+    elif metadata.get("architecture") == "residual_gcn":
+        from ..models.residual_gcn import ResidualGCN
+
+        model = ResidualGCN(**metadata["model"])
+    elif metadata.get("architecture") == "evidence_gcn":
+        from ..models.evidence_gcn import EvidenceGCN
+
+        model = EvidenceGCN(**metadata["model"])
+    elif metadata.get("architecture") == "gnamrff":
+        from ..models.gnamrff import GNAMRFF
+
+        model = GNAMRFF(**metadata["model"])
+    else:
+        model = CommonGNN(**metadata["model"])
     model.load_state_dict(load_file(directory / "checkpoint.safetensors", device=device))
     model.to(device).eval()
     return model, metadata

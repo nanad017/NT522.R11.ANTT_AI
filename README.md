@@ -77,7 +77,7 @@ uv run python scripts/train.py train-common-gnn \
 ```
 
 Mỗi experiment giữ checkpoint, log, metric, figure và thư mục explanations.
-Xem `results/RESULTS.md` để đọc kết quả và `docs/EVALUATION_PROTOCOL.md` để biết
+Xem `results/DETECTION.md` (detection ML + GNN) và `results/xai-gnn/leaderboard_v2.md` (giải thích GNN) để đọc kết quả và `docs/EVALUATION_PROTOCOL.md` để biết
 quy tắc chống leakage.
 
 ## Dataset gốc

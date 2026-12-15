@@ -31,3 +31,12 @@ def test_registry_resume_config_guard(tmp_path: Path) -> None:
     run_path.write_text(json.dumps(payload))
     with pytest.raises(ContractError):
         RunRegistry(tmp_path, "test", {"value": 1}, tmp_path, resume=True)
+
+
+def test_detection_rates_frozen_threshold():
+    from android_models.metrics import binary_metrics
+    import numpy as np
+
+    values = binary_metrics(np.array([0, 0, 0, 1, 1]), np.array([.1, .2, .5, .4, .8]), .5)
+    assert values["tpr"] == values["recall_tpr"] == .5
+    assert values["fpr"] == 1 / 3

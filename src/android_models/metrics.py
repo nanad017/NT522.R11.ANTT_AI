@@ -45,6 +45,7 @@ def binary_metrics(y_true: np.ndarray, scores: np.ndarray, threshold: float) -> 
         "f1": float(f1_score(y_true, predicted, zero_division=0)),
         "precision": float(precision_score(y_true, predicted, zero_division=0)),
         "recall_tpr": float(recall_score(y_true, predicted, zero_division=0)),
+        "tpr": float(tp / (tp + fn)) if tp + fn else None,
         "specificity_tnr": float(tn / (tn + fp)) if tn + fp else None,
         "fpr": float(fp / (fp + tn)) if fp + tn else None,
         "fnr": float(fn / (fn + tp)) if fn + tp else None,

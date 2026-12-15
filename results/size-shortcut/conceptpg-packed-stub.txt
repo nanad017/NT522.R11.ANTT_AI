@@ -1,0 +1,160 @@
+Training minutes: 110.5
+13: final + 16 epoch checkpoints, 9855 predictions, XAI 584/903
+Training minutes: 110.9
+42: final + 16 epoch checkpoints, 9855 predictions, XAI 584/903
+Training minutes: 109.6
+2026: final + 16 epoch checkpoints, 9855 predictions, XAI 584/903
+
+Toàn test (n=903, malware=416)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.8403      0.0039      0.4709     0.1584      0.0894
+gcn              0.8434      0.0265      0.3843     0.2823      0.1452
+gin              0.7940      0.0886      0.2518     0.1607      0.0304
+gine             0.8096      0.1276      0.3377     0.2171      0.0825
+concept_gine     0.8066      0.5724      0.7465     0.6989      0.2269
+concept_gine_pg  0.8182      0.6055      0.4506     0.7791      0.2547
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.0252 [-0.0468; -0.0044]
+PG − gine: +0.0086 [-0.0089; +0.0253]
+PG − concept_gine: +0.0115 [-0.0048; +0.0294]
+
+Có mã (n=661, malware=209)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.4926      0.0037      0.3823     0.1118      0.0398
+gcn              0.4885      0.0062      0.3060     0.1763      0.0387
+gin              0.4404      0.0407      0.2427     0.0896      0.0244
+gine             0.4574      0.0203      0.2830     0.2241      0.0289
+concept_gine     0.4396      0.5568      0.8696     0.6297      0.2302
+concept_gine_pg  0.4441      0.6040      0.4242     0.7307      0.2627
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn, gine
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.0444 [-0.0944; +0.0102]
+PG − gine: -0.0133 [-0.0476; +0.0281]
+PG − concept_gine: +0.0045 [-0.0370; +0.0565]
+
+Packed/stub (n=242, malware=207)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.9861      0.0045      0.7129     0.2857      0.2248
+gcn              0.9843      0.0819      0.5981     0.5718      0.4361
+gin              0.9369      0.2195      0.2768     0.3548      0.0470
+gine             0.9463      0.4208      0.4868     0.1978      0.2288
+concept_gine     0.9552      0.6150      0.4103     0.8879      0.2178
+concept_gine_pg  0.9637      0.6094      0.5229     0.9112      0.2327
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn
+Pareto XAI: concept_gine, concept_gine_pg, gat, gcn
+PG − gcn: -0.0206 [-0.0474; +0.0032]
+PG − gine: +0.0174 [-0.0067; +0.0424]
+PG − concept_gine: +0.0085 [-0.0126; +0.0308]
+
+2023 (n=372, malware=157)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.9580      0.0041      0.4779     0.1729      0.1179
+gcn              0.9575      0.0383      0.4218     0.3351      0.1880
+gin              0.9234      0.1012      0.2325     0.1942      0.0347
+gine             0.9169      0.1789      0.3356     0.2213      0.0983
+concept_gine     0.9368      0.5787      0.6915     0.7225      0.2495
+concept_gine_pg  0.9294      0.6234      0.4674     0.8170      0.2573
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.0280 [-0.0470; -0.0113]
+PG − gine: +0.0126 [-0.0074; +0.0328]
+PG − concept_gine: -0.0074 [-0.0226; +0.0075]
+
+2023 có mã (n=232, malware=26)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.3906      0.0040      0.3057     0.1007      0.0397
+gcn              0.3186      0.0100      0.2900     0.1607      0.0434
+gin              0.2376      0.0211      0.2298     0.0626      0.0323
+gine             0.1670      0.0095      0.2283     0.2272      0.0238
+concept_gine     0.2033      0.5383      0.8598     0.5872      0.2610
+concept_gine_pg  0.1508      0.6145      0.4206     0.7329      0.2713
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn, gin
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.1677 [-0.2723; -0.0888]
+PG − gine: -0.0162 [-0.0644; +0.0622]
+PG − concept_gine: -0.0524 [-0.1542; +0.0399]
+
+2024 (n=97, malware=46)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.9364      0.0044      0.5078     0.1886      0.1086
+gcn              0.9335      0.0358      0.4099     0.3001      0.2101
+gin              0.8796      0.1068      0.2480     0.1655      0.0289
+gine             0.9214      0.1641      0.3227     0.2488      0.1186
+concept_gine     0.8848      0.5937      0.6879     0.7107      0.2296
+concept_gine_pg  0.9128      0.6085      0.4664     0.8304      0.2305
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn, gine
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.0207 [-0.0522; +0.0057]
+PG − gine: -0.0086 [-0.0351; +0.0146]
+PG − concept_gine: +0.0280 [+0.0056; +0.0564]
+
+2024 có mã (n=63, malware=15)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.5229      0.0039      0.3656     0.1390      0.0460
+gcn              0.5362      0.0065      0.2912     0.1344      0.0375
+gin              0.4367      0.0363      0.2172     0.0724      0.0215
+gine             0.4288      0.0144      0.2329     0.2767      0.0432
+concept_gine     0.3142      0.5857      0.8163     0.5919      0.2395
+concept_gine_pg  0.4191      0.6038      0.4137     0.7643      0.2398
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn, gin, gine
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.1170 [-0.2583; +0.0237]
+PG − gine: -0.0096 [-0.1261; +0.0955]
+PG − concept_gine: +0.1050 [+0.0240; +0.2285]
+
+2025 (n=256, malware=124)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.7500      0.0039      0.4699     0.1439      0.0674
+gcn              0.7616      0.0161      0.3569     0.2337      0.1076
+gin              0.7495      0.0797      0.2660     0.1352      0.0267
+gine             0.7515      0.0905      0.3449     0.2243      0.0681
+concept_gine     0.7413      0.5796      0.7904     0.7018      0.2025
+concept_gine_pg  0.7371      0.5962      0.4333     0.7689      0.2505
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn, gine
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.0245 [-0.0717; +0.0271]
+PG − gine: -0.0144 [-0.0492; +0.0193]
+PG − concept_gine: -0.0042 [-0.0451; +0.0413]
+
+2025 có mã (n=210, malware=88)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.5328      0.0038      0.4361     0.1195      0.0394
+gcn              0.5366      0.0037      0.3205     0.1752      0.0352
+gin              0.5518      0.0560      0.2504     0.1059      0.0200
+gine             0.5608      0.0326      0.3224     0.2379      0.0318
+concept_gine     0.5090      0.5834      0.8764     0.6863      0.2044
+concept_gine_pg  0.5249      0.6039      0.4245     0.7616      0.2564
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn, gin, gine
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.0117 [-0.0978; +0.0733]
+PG − gine: -0.0359 [-0.0889; +0.0242]
+PG − concept_gine: +0.0159 [-0.0693; +0.0985]
+
+2026 (n=178, malware=89)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.5932      0.0034      0.4373     0.1325      0.0508
+gcn              0.5914      0.0116      0.3312     0.2318      0.0744
+gin              0.5446      0.0654      0.2739     0.1248      0.0277
+gine             0.5820      0.0539      0.3396     0.1804      0.0504
+concept_gine     0.5740      0.5371      0.8304     0.6388      0.2131
+concept_gine_pg  0.5373      0.5798      0.4318     0.6865      0.2683
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg, gat, gcn, gine
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.0541 [-0.0994; -0.0025]
+PG − gine: -0.0447 [-0.0822; +0.0038]
+PG − concept_gine: -0.0368 [-0.0815; +0.0022]
+
+2026 có mã (n=156, malware=80)
+                 pr_auc  t1_delta_c  t2_delta_c  t1_kappa3  t2_kappa10
+gat              0.6060      0.0032      0.4305     0.1068      0.0380
+gcn              0.6171      0.0039      0.3161     0.2178      0.0370
+gin              0.5729      0.0511      0.2616     0.1147      0.0196
+gine             0.6128      0.0221      0.3317     0.1797      0.0266
+concept_gine     0.6499      0.5368      0.8967     0.6318      0.2153
+concept_gine_pg  0.5804      0.5889      0.4333     0.6722      0.2677
+Pareto PR-AUC + XAI: concept_gine, concept_gine_pg
+Pareto XAI: concept_gine, concept_gine_pg
+PG − gcn: -0.0367 [-0.0948; +0.0333]
+PG − gine: -0.0324 [-0.0900; +0.0384]
+PG − concept_gine: -0.0695 [-0.1244; +0.0071]

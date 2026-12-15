@@ -9,6 +9,7 @@ from torch_geometric.nn import (
     GCNConv,
     GINConv,
     GINEConv,
+    SAGEConv,
     global_max_pool,
     global_mean_pool,
 )
@@ -17,7 +18,7 @@ from ..contracts import ContractError
 
 
 class CommonGNN(nn.Module):
-    """Representation-controlled GCN/GAT/GIN or explicitly edge-aware GINE."""
+    """Representation-controlled GCN/GAT/GraphSAGE/GIN or explicitly edge-aware GINE."""
 
     def __init__(
         self,
@@ -32,7 +33,7 @@ class CommonGNN(nn.Module):
         add_self_loops: bool = True,
     ) -> None:
         super().__init__()
-        if kind not in {"gcn", "gat", "gin", "gine"}:
+        if kind not in {"gcn", "gat", "graphsage", "gin", "gine"}:
             raise ContractError(f"unsupported common GNN kind: {kind}")
         if layers < 1:
             raise ContractError("GNN must have at least one message-passing layer")
@@ -59,6 +60,8 @@ class CommonGNN(nn.Module):
                     dropout=dropout,
                     add_self_loops=add_self_loops,
                 )
+            elif kind == "graphsage":
+                conv = SAGEConv(current, hidden_dim, aggr="mean")
             else:
                 mlp = nn.Sequential(
                     nn.Linear(current, hidden_dim),
@@ -80,15 +83,12 @@ class CommonGNN(nn.Module):
             nn.Linear(hidden_dim, 1),
         )
 
-    def forward(
+    def encode(
         self,
         x: torch.Tensor,
         edge_index: torch.Tensor,
-        batch: torch.Tensor | None = None,
         edge_attr: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        if batch is None:
-            batch = torch.zeros(x.shape[0], dtype=torch.long, device=x.device)
         if self.kind == "gin" and edge_attr is not None:
             raise ContractError("standard GIN does not accept edge_attr; use GINE")
         for conv, norm in zip(self.convs, self.norms, strict=True):
@@ -99,8 +99,22 @@ class CommonGNN(nn.Module):
             else:
                 x = conv(x, edge_index)
             x = self.dropout(torch.relu(norm(x)))
+        return x
+
+    def readout(self, x: torch.Tensor, batch: torch.Tensor) -> torch.Tensor:
         pooled = torch.cat((global_mean_pool(x, batch), global_max_pool(x, batch)), dim=-1)
         return self.classifier(pooled).squeeze(-1)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        edge_index: torch.Tensor,
+        batch: torch.Tensor | None = None,
+        edge_attr: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        if batch is None:
+            batch = torch.zeros(x.shape[0], dtype=torch.long, device=x.device)
+        return self.readout(self.encode(x, edge_index, edge_attr), batch)
 
     def architecture(self) -> dict[str, Any]:
         return {

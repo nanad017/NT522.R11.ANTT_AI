@@ -59,7 +59,7 @@ def train_classical(
         if estimated > min(budget, available):
             raise ContractError("RandomForest RAM preflight exceeds configured/available budget")
     start = time.perf_counter()
-    if kind == "xgboost":
+    if kind == "xgboost" and model.get_params().get("early_stopping_rounds") is not None:
         model.fit(x_train, y_train, eval_set=[(x_validation, y_validation)], verbose=False)
     else:
         model.fit(x_train, y_train)
