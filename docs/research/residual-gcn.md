@@ -25,3 +25,5 @@ Nguồn và điều chỉnh ở [REFERENCES](../REFERENCES.md). Đây là phươ
 ## Kết quả đủ chín cấu hình ngày 15/12
 
 Đã kiểm tra 27 seed-run, 432 checkpoint epoch và 27 checkpoint cuối. R7 dùng phiên bản 2, PR-AUC 0,7974, T1/T2 ΔC 0,4537/0,8235. R2 có PR-AUC cao nhất vòng 2 (0,8371), dưới GCN (0,8434). [Detection](../../results/residual-16/DETECTION.md) · [XAI](../../results/residual-16/leaderboard_v2.md) · [Thống kê huấn luyện](../../results/residual-16/diagnostics-per-seed.csv). Phân tích tiếp theo chuyển sang [kiểm soát nhánh concept](bounded-residual-gcn.md). Chưa đo cost cùng phiên cho R1–R9.
+
+[Đường cong validation](../../results/residual-16/epochs/validation-by-epoch.csv) và [số liệu từng seed](../../results/residual-16/epochs/validation-per-seed.csv) đã đủ 16 epoch cho R1–R9. Khi so epoch cuối với epoch đầu, R1, R4 và R7 đều tăng độ trung thực node nhưng giảm độ ổn định top 10 node. Xem [bài học 29](../../LESSON.md). Các đường cong dùng để chẩn đoán, giữ nguyên checkpoint cuối cho test.

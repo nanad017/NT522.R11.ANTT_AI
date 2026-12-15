@@ -12,7 +12,7 @@ Cập nhật 15/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda e
 
 ### Hai lượt phục hồi và theo dõi
 
-| Collector | Exact ref | Lần kiểm tra 21:23 UTC+7 | Đầu ra cần kiểm |
+| Collector | Exact ref | Lần kiểm tra 21:37 UTC+7 | Đầu ra cần kiểm |
 |---|---|---|---|
 | bounded-rescore | `ohkazu/apkdetect-bounded-sage-bay/1` | RUNNING | test s035 seed 13 và 45 validation epoch 1–15, overlay 2f0f35a01c22 |
 | evidence-cost-recovery | `trietbackup/apkdetect-evidence-cost-birch-lagoon/3` | RUNNING | 2 seed gcn_concept10 (42, 2026) và 9 lượt ML, overlay 58204ba5d5f9 |
@@ -20,7 +20,7 @@ Cập nhật 15/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda e
 Hai job local dùng delivery queue. Dùng `~/.codex/skills/codex-long-jobs/scripts/codex-long-jobs status --name <job>` trước khi khởi động lại. State tại `~/.codex/long-jobs/jobs/<job>/state.json`. Không chạy trùng nếu còn tiến trình. Tắt máy sẽ dừng monitor local.
 
 - `apkdetect-recovery-1215`, supervisor 18965, log `$K/bounded-16/recovery-monitor.log`. Monitor tự kiểm tra hai exact ref mỗi 10 phút, tối đa 20 giờ, tải bằng `pull_resumable.py` và kiểm tra file. Nếu dừng, sau khi gắn ORICO chạy `python -u "$K/bounded-16/recover.py"` từ gốc repo. Không gửi lại kernel chỉ vì mất monitor.
-- `apkdetect-curves-1215`, supervisor 24046, log `$K/residual-16/curves-monitor.log`. Đích `results/residual-16/epochs/` cần 432 dòng seed và 144 dòng tổng hợp. Khôi phục bằng `bash scripts/rebuild_residual.sh "$K" epochs`.
+- `apkdetect-curves-1215` đã hoàn tất lúc 21:39 ngày 15/12. State `succeeded`, exit 0, log `$K/residual-16/curves-monitor.log` có `EPOCHS_VERIFIED`. Đã kiểm tra [432 dòng theo seed](results/residual-16/epochs/validation-per-seed.csv) và [144 dòng theo epoch](results/residual-16/epochs/validation-by-epoch.csv). Đủ 9 cấu hình × 16 epoch × 3 seed trên 584 APK validation, không trùng khóa hay thiếu XAI. Trung bình và SD mẫu của sáu metric detection khớp dữ liệu từng seed với sai số ≤ 1e-12. Chỉ khi cần tái lập mới chạy `bash scripts/rebuild_residual.sh "$K" epochs`.
 - Log gửi ở `$K/bounded-16/rescore-push.log` và `$K/evidence-16/cost-v3-push.log`. Khi thu xong, xác minh riêng sai số, nhãn và tính tương thích CPU trước khi công bố cost. Không gộp v2 và v3 thành một lượt đo cùng máy.
 
 ### Vòng 3
@@ -203,7 +203,7 @@ Dual-Channel dùng hai nhánh GSAT-GINE và linear global mean trên FCG, kết 
 
 ## Việc tiếp theo, theo thứ tự
 
-1. Đối chiếu registry và hai monitor ở đầu file. Chạy `python scripts/audit_fixed_artifacts.py "$K"`. Khi đủ, cần 204 XAI cuối và 1.350 XAI trung gian. Kiểm tra lại hash và ngoại lệ parity s035 trước khi dựng `bash scripts/rebuild_bounded.sh "$K"`. Để tái lập toàn vòng 2 dùng `bash scripts/rebuild_residual.sh "$K"`.
+1. Đối chiếu registry và monitor apkdetect-recovery-1215 ở đầu file. Chạy `python scripts/audit_fixed_artifacts.py "$K"`. Khi đủ, cần 204 XAI cuối và 1.350 XAI trung gian. Kiểm tra lại hash và ngoại lệ parity s035 trước khi dựng `bash scripts/rebuild_bounded.sh "$K"`. Để tái lập toàn vòng 2 dùng `bash scripts/rebuild_residual.sh "$K"`.
 2. Kiểm tra cost v3, so từng seed với predictions. Cost vòng 1 v2 chưa qua parity nghiêm ngặt. Vòng 2 chưa đo cost. Không suy ra thứ hạng chi phí từ số chiều.
 3. Đánh giá [đề xuất vòng tiếp theo](docs/research/bounded-residual-gcn.md) trên train/validation. Giữ báo cáo phân tầng riêng bằng `scripts/report_gnn_strata.py`. Metric bổ sung theo mục 2.5 giao thức vẫn là đề xuất.
 
