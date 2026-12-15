@@ -21,6 +21,7 @@ Cohort test 903 APK (416 malware). Mọi run được kiểm tra cùng tập APK
 | gcn_rank48 | 13,42,2026 | 0.8060 ± 0.0255 | 0.8072 ± 0.0060 | 0.6481 ± 0.0088 | 0.5274 ± 0.0179 | 0.5032 ± 0.0119 | 0.0424 ± 0.0137 |
 | gcn_res48 | 13,42,2026 | 0.8055 ± 0.0181 | 0.7882 ± 0.0175 | 0.6398 ± 0.0084 | 0.5376 ± 0.0062 | 0.4848 ± 0.0132 | 0.0260 ± 0.0083 |
 | gcn_rank32 | 13,42,2026 | 0.8046 ± 0.0306 | 0.8039 ± 0.0283 | 0.6417 ± 0.0026 | 0.5399 ± 0.0059 | 0.4864 ± 0.0014 | 0.0253 ± 0.0031 |
+| gcn_res32 | 13,42,2026 | 0.7974 ± 0.0200 | 0.7731 ± 0.0199 | 0.6435 ± 0.0105 | 0.5496 ± 0.0066 | 0.4848 ± 0.0132 | 0.0185 ± 0.0036 |
 | gin | 13,42,2026 | 0.7940 ± 0.0161 | 0.7937 ± 0.0290 | 0.6342 ± 0.0064 | 0.5381 ± 0.0034 | 0.4760 ± 0.0105 | 0.0212 ± 0.0066 |
 | dual_channel_gine | 13,42,2026 | 0.7894 ± 0.0049 | 0.7590 ± 0.0012 | 0.6356 ± 0.0038 | 0.5320 ± 0.0055 | 0.4808 ± 0.0042 | 0.0274 ± 0.0031 |
 | gcn_both32 | 13,42,2026 | 0.7878 ± 0.0131 | 0.7579 ± 0.0178 | 0.6522 ± 0.0068 | 0.5542 ± 0.0077 | 0.4960 ± 0.0097 | 0.0212 ± 0.0066 |
@@ -38,14 +39,17 @@ Hiệu PR-AUC trung bình theo seed (mới − gốc), CI 95 % bootstrap ghép c
 | gcn_res48 | gcn48 | 13,42,2026 | -0.0097 | [-0.0267, +0.0066] | inferiority not excluded |
 | gcn_rank48 | gcn48 | 13,42,2026 | -0.0092 | [-0.0268, +0.0076] | inferiority not excluded |
 | gcn_both48 | gcn48 | 13,42,2026 | -0.0039 | [-0.0201, +0.0110] | inferiority not excluded |
+| gcn_both32 | gcn_res32 | 13,42,2026 | -0.0096 | [-0.0164, -0.0032] | inferiority not excluded |
 | gcn_both32 | gcn_rank32 | 13,42,2026 | -0.0167 | [-0.0337, -0.0010] | inferiority not excluded |
+| gcn_res32 | gcn32 | 13,42,2026 | -0.0208 | [-0.0446, +0.0022] | inferiority not excluded |
 | gcn_rank32 | gcn32 | 13,42,2026 | -0.0136 | [-0.0348, +0.0058] | inferiority not excluded |
 | gcn_both32 | gcn32 | 13,42,2026 | -0.0304 | [-0.0547, -0.0072] | inferiority not excluded |
+| gcn_both64 | gcn | 13,42,2026 | -0.0319 | [-0.0484, -0.0158] | inferiority not excluded |
 | gcn_res64 | gcn | 13,42,2026 | -0.0358 | [-0.0544, -0.0173] | inferiority not excluded |
 | gcn_rank64 | gcn | 13,42,2026 | -0.0063 | [-0.0160, +0.0035] | inferiority not excluded |
-| gcn_both64 | gcn | 13,42,2026 | -0.0319 | [-0.0484, -0.0158] | inferiority not excluded |
+| gcn_both48 | gcn | 13,42,2026 | -0.0321 | [-0.0496, -0.0152] | inferiority not excluded |
 | gcn_res48 | gcn | 13,42,2026 | -0.0378 | [-0.0575, -0.0191] | inferiority not excluded |
 | gcn_rank48 | gcn | 13,42,2026 | -0.0374 | [-0.0512, -0.0241] | inferiority not excluded |
-| gcn_both48 | gcn | 13,42,2026 | -0.0321 | [-0.0496, -0.0152] | inferiority not excluded |
-| gcn_rank32 | gcn | 13,42,2026 | -0.0388 | [-0.0540, -0.0233] | inferiority not excluded |
 | gcn_both32 | gcn | 13,42,2026 | -0.0555 | [-0.0745, -0.0388] | inferiority not excluded |
+| gcn_res32 | gcn | 13,42,2026 | -0.0460 | [-0.0646, -0.0280] | inferiority not excluded |
+| gcn_rank32 | gcn | 13,42,2026 | -0.0388 | [-0.0540, -0.0233] | inferiority not excluded |

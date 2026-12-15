@@ -1,21 +1,44 @@
 # Bàn giao apkdetect
 
-Cập nhật 15/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda env `apk`. Các thay đổi đang nằm trong working tree và chưa được commit.
+Cập nhật 15/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda env `apk`.
 
 Đọc trước: [CONTEXT.md](CONTEXT.md) · [Giao thức XAI v2 cho GNN](docs/RESEARCH_GAP_AND_XAI_V2.md) · [LESSON.md](LESSON.md) · [LESSON_OP.md](LESSON_OP.md) · [Khảo cứu metric](docs/research/gnn-xai-evaluation.md) · [Khảo cứu baseline giải thích](docs/research/gnn-explainable-baselines.md).
 
-## Vòng 2 (cập nhật 15/12/2026, UTC+7)
+## Bàn giao tối 15/12/2026
 
-[Ma trận R1–R9](docs/research/residual-gcn.md). Đã thu và kiểm toán (`residual-16/audit.py`) đủ **8/9 cấu hình COMPLETE** về `/run/media/odixe/ORICO/apkdetect/kaggle/xai-v2-collected/residual-<kind>/v1/apkdetect` (mỗi cấu hình đủ 51 checkpoint = 16 epoch × 3 seed + 3 final, 48 `training_state.pt`, 9.855 predictions và 51 báo cáo XAI v2; tổng 408 checkpoint đã kiểm toán `safe_open`, 24/24 seed PASS).
+Đọc [kết luận và hướng tiếp theo](docs/research/bounded-residual-gcn.md) và [bài học 22–27](LESSON.md). Ưu tiên B2 `gcn_res64_s02`, PR-AUC 0,8534 (hạng 3), không thua kém GCN theo δ = 0,01. Hạng T1 ΔC / T2 ΔC / T1 κ@3 / T2 κ@10 là 4/4/2/3 so với bảy GNN. Chưa đạt đủ mục tiêu XAI, chưa có cost B2. Chưa gửi thí nghiệm mới cho hướng nhất quán node.
 
-- **Hai kernel lỗi v1 đã sửa và gửi lại v2** (overlay `b95c04a57049`, 35/35 `pytest` pass, cả hai đều **RUNNING** lúc 11:11 ngày 15/12):
-  - `buidinh0303/apkdetect-residual-fern-bluff/2` (collector `residual-gcn_res32`): v1 đã huấn luyện xong đủ 51 checkpoint nhưng lỗi `xai_test` seed 13 do lệch logit `1,88e-5` vượt `atol=1e-5` ở `src/android_models/xai/tier1_concepts.py`; đã nới `atol=1e-4` và gửi lại v2.
-  - `trietbackup/apkdetect-evidence-cost-birch-lagoon/2` (collector `evidence-cost`): v1 lỗi ở `gcn_concept` seed 2026 (116.831 node) do lệch xác suất CPU vs GPU `5,16e-4` (0 đổi nhãn) vượt `1e-4` ở `scripts/benchmark_detector_cost.py`; đã nới `1e-3` (giữ `score_error` từng APK), dùng lại dataset private `-runs` và gửi lại v2.
-- **Kết quả tạm 8/9 cấu hình vòng 2** ([Detection](results/residual-16/DETECTION.md) · [XAI v2](results/residual-16/leaderboard_v2.md) · [Diagnostics](results/residual-16/diagnostics-per-seed.csv)):
-  - **XAI v2 vượt trội**: `gcn_res64 ★` đứng #1 T1 ΔC `0,4858`, #1 T2 ΔC `0,8381` (intrinsic `0,8617`), #2 T1 κ@3 `0,7180`, #2 T2 κ@10 `0,3293` (intrinsic `0,5829`), `Sec-Enrich@10%` `3,52 / 4,07×`. `gcn_both64 ★` và `gcn_both48 ★` cũng vào Pareto front.
-  - **Detection chưa đạt mục tiêu top 3**: `gcn_rank64` cao nhất vòng 2 đạt PR-AUC `0,8371 ± 0,0147` (dưới GCN `0,8434`, Δ = `−0,0063 [−0,0160, +0,0035]`), còn các bản có nhánh residual (`gcn_res*`, `gcn_both*`) chỉ đạt `0,7878–0,8115`.
-  - **Nguyên nhân chẩn đoán rõ ràng** ([LESSON.md](LESSON.md) bài học 21): nhánh residual không giới hạn chiếm **87–97% độ lớn logit** (`residual_abs_share`), lấn át biểu diễn gốc của GCN; còn `ranking_batch_fraction` trên đủ 8.368 APK train chỉ đạt **2,22%** (2.275 cặp / 16 epoch).
-  - **Hướng vòng 3 đề xuất**: giới hạn/điều tiết biên độ nhánh concept residual (ví dụ hệ số α nhỏ hoặc phạt chuẩn/tanh-bound để `residual_abs_share` nằm khoảng 20–50% thay vì >90%) nhằm giữ PR-AUC ngang GCN (`~0,84+`) đồng thời duy trì XAI top 3 và chi phí ngang GCN.
+`K=/run/media/odixe/ORICO/apkdetect/kaggle`. Lưu theo `$K/xai-v2-collected/<collector>/v<version>/apkdetect`. Nhật ký `$K/bounded-16/inventory.log` kiểm tra 57 ref, 55 có marker. Bộ 34 GNN cố định × 3 seed đủ **1.734/1.734 checkpoint** (1.632 epoch và 102 cuối), 203/204 XAI cuối, 1.305/1.350 XAI validation trung gian theo kế hoạch. Kiểm kê kiểm tra metadata, header trọng số và file. Các log `{residual-16,bounded-16}/recheck.log` kiểm tra thêm tensor hữu hạn, SHA dự đoán, cấu hình, cohort và provenance cho 27 + 15 seed. Kiểm tra local `python -m pytest -o addopts='' -q` qua 38 test, 9 cảnh báo.
+
+### Hai lượt phục hồi và theo dõi
+
+| Collector | Exact ref | Lần kiểm tra 21:23 UTC+7 | Đầu ra cần kiểm |
+|---|---|---|---|
+| bounded-rescore | `ohkazu/apkdetect-bounded-sage-bay/1` | RUNNING | test s035 seed 13 và 45 validation epoch 1–15, overlay 2f0f35a01c22 |
+| evidence-cost-recovery | `trietbackup/apkdetect-evidence-cost-birch-lagoon/3` | RUNNING | 2 seed gcn_concept10 (42, 2026) và 9 lượt ML, overlay 58204ba5d5f9 |
+
+Hai job local dùng delivery queue. Dùng `~/.codex/skills/codex-long-jobs/scripts/codex-long-jobs status --name <job>` trước khi khởi động lại. State tại `~/.codex/long-jobs/jobs/<job>/state.json`. Không chạy trùng nếu còn tiến trình. Tắt máy sẽ dừng monitor local.
+
+- `apkdetect-recovery-1215`, supervisor 18965, log `$K/bounded-16/recovery-monitor.log`. Monitor tự kiểm tra hai exact ref mỗi 10 phút, tối đa 20 giờ, tải bằng `pull_resumable.py` và kiểm tra file. Nếu dừng, sau khi gắn ORICO chạy `python -u "$K/bounded-16/recover.py"` từ gốc repo. Không gửi lại kernel chỉ vì mất monitor.
+- `apkdetect-curves-1215`, supervisor 24046, log `$K/residual-16/curves-monitor.log`. Đích `results/residual-16/epochs/` cần 432 dòng seed và 144 dòng tổng hợp. Khôi phục bằng `bash scripts/rebuild_residual.sh "$K" epochs`.
+- Log gửi ở `$K/bounded-16/rescore-push.log` và `$K/evidence-16/cost-v3-push.log`. Khi thu xong, xác minh riêng sai số, nhãn và tính tương thích CPU trước khi công bố cost. Không gộp v2 và v3 thành một lượt đo cùng máy.
+
+### Vòng 3
+
+[Detection](results/bounded-16/DETECTION.md) · [XAI](results/bounded-16/leaderboard_v2.md) · [Phân tầng](results/bounded-16/by-stratum.md) · [ROC](results/bounded-16/roc-diagnostic.csv) · [Meta-evaluation](results/bounded-16/metric-analysis.md). B3 đủ ba seed detection. XAI B3 thiếu test seed 13, loại khỏi so sánh CI, Pareto và meta-evaluation.
+
+| Collector | Exact ref | Kaggle | Checkpoint / XAI |
+|---|---|---|---|
+| bounded-gcn_res64_s01 | `minhtriethihi/apkdetect-bounded-amber-cove/1` | COMPLETE | 51 / 51 |
+| bounded-gcn_res64_s02 | `hiulhuy/apkdetect-bounded-birch-ridge/1` | COMPLETE | 51 / 51 |
+| bounded-gcn_res64_s035 | `ohkazu/apkdetect-bounded-cedar-vale/1` | ERROR | 51 / 5 |
+| bounded-gcn_res64_b10 | `thuyanh316/apkdetect-bounded-delta-crest/1` | COMPLETE | 51 / 51 |
+| bounded-gcn_res64_b20 | `annhtnt/apkdetect-bounded-elm-shore/1` | COMPLETE | 51 / 51 |
+| bounded-gcn_res48_b15 | `nguyenminhtran060113/apkdetect-bounded-fern-meadow/1` | COMPLETE | 51 / 51 |
+
+### Vòng 2
+
+Đủ 9/9 cấu hình và 459 checkpoint. R7 dùng v2. [Detection](results/residual-16/DETECTION.md) · [XAI](results/residual-16/leaderboard_v2.md) · [Chẩn đoán](results/residual-16/diagnostics-per-seed.csv). GCN rank64 cao nhất vòng 2 với PR-AUC 0,8371. GCN res64 đạt T1/T2 ΔC 0,4858/0,8381 nhưng PR-AUC 0,8076.
 
 [TPR và FPR](results/detection-rates/README.md) đã kiểm tra 22 mô hình × 3 seed trên 416 malware và 487 benign. Có 720 dòng validation theo epoch cho 15 GNN đủ dữ liệu. TPR chính là Recall.
 
@@ -38,7 +61,7 @@ Chủ dự án yêu cầu chạy đủ ba hướng và các ablation, mỗi cấ
 
 Thư mục `D=/run/media/odixe/ORICO/apkdetect/kaggle/evidence-16`. Danh sách `all-plan`, biên nhận `$D/<kind>.accepted`, log `push.log`, `extra-push.log` và `collect.log`. Collector `evidence-<kind>` trong `$D/../collect_xai_v2.py`. Đích `$D/../xai-v2-collected/evidence-<kind>/v1/apkdetect`. Cập nhật bảng bằng `conda run -n apk python "$D/ledger.py"` sau khi kiểm tra registry. Không gửi trùng. Hai snapshot 13b04a5e2745 và 247863be8003 chỉ khác đăng ký biến thể và YAML. `check.py` đã xác minh lệnh chạy của 10 notebook có ba seed và 45 job validation bổ sung mỗi notebook. Pytest 32/32, kiểm tra trên dữ liệu tổng hợp, chưa có kết quả thực nghiệm mới tại thời điểm khởi chạy.
 
-18:37 ngày 14/12. Đủ 10 kernel, 30 lượt, 480 checkpoint epoch và 30 checkpoint cuối. [Detection](results/evidence-16/DETECTION.md) · [XAI](results/evidence-16/leaderboard_v2.md). recover17 thất bại do 403 khi hỏi trạng thái dataset. Xác minh ready và dùng lại dataset private, không upload lại. Kernel trietbackup/apkdetect-evidence-cost-birch-lagoon/1 QUEUED, collector evidence-cost, job apkdetect-evidence-cost18 PID 47606, log $D/cost18.log. Chờ cost và independent-ranks.csv. Chưa có ứng viên đạt top 3 detection.
+18:37 ngày 14/12. Đủ 10 kernel, 30 lượt, 480 checkpoint epoch và 30 checkpoint cuối. [Detection](results/evidence-16/DETECTION.md) · [XAI](results/evidence-16/leaderboard_v2.md). [Kiểm toán cost v2](results/evidence-16/cost-v2-audit.csv) phát hiện 19/30.702 nhãn lệch. Cả 19 tái hiện được khi dùng sigmoid float32 với logit lưu. v3 đã gửi trước khi sửa phép sigmoid, chỉ dùng để kiểm tra. Chưa công bố independent-ranks.csv.
 
 ## Nối benchmark (14/12/2026, UTC+7)
 
@@ -178,19 +201,11 @@ Lịch thu artifact và benchmark cost nằm ở mục [Nối benchmark](#nối-
 
 Dual-Channel dùng hai nhánh GSAT-GINE và linear global mean trên FCG, kết hợp qua lớp có trọng số theo độ lớn tham số. G-NAMRFF giữ 100 RFF, 5 hạng đa thức Laplacian, chuyển sparse với cùng hướng phép nhân và dùng mean pooling cộng tính. Hai bản đã qua smoke train/nạp checkpoint; G-NAMRFF đã đối chiếu logit bộ lọc và gradient với dense trên đồ thị nhỏ có hướng.
 
-Đã gác [loss theo năm train](docs/research/temporal-gcn-concepts.md). Ứng viên thay thế đang xem xét là [GCN với pooling bằng chứng theo node](docs/research/fcg-node-evidence.md), dùng cùng thông tin train và BCE như GCN.
-
-Mục tiêu 14/12 là một GNN mới đạt top 3 detection và XAI, top 3–4 chi phí. [Các mốc và phương án thử](docs/research/fcg-node-evidence.md).
-
 ## Việc tiếp theo, theo thứ tự
 
-1. **Thu và kiểm tra các lượt GCN evidence ở đầu file.** Với baseline cũ, Cost đã đủ 30 báo cáo và đường cong validation đã đủ 16 epoch cho cả năm backbone. Bảng chính thức dùng checkpoint cuối. Tạm gác ConceptGINE/ConceptGINE-PG theo quyết định 13/12, với bằng chứng lưu trong [LESSON.md](LESSON.md).
-   - Metric latency phát hiện đề xuất là p95 ms/APK từ đầu vào đã trích xuất đến verdict, batch 1. [Khảo cứu latency](docs/research/detection-latency.md). XAI v2 theo epoch ghi latency chấm p50/p95 và VRAM, đến lượt đo inference riêng mới có số latency phát hiện.
-2. **Tích hợp báo cáo theo tầng `packed_stub`** vào `rank_detection.py` và `rank_xai_v2.py`.
-3. **Baseline thiên về giải thích**. So sánh GSAT-GINE + Self-Consistency và Dual-Channel GINE với GINE và GCN. ANAKIN mới có smoke tiền xử lý. [Khảo cứu baseline](docs/research/gnn-explainable-baselines.md).
-4. **Bổ sung metric XAI** theo mục 2.5 giao thức.
-
-14/12 sau 10 cấu hình. Đã bổ sung [chẩn đoán ROC theo seed](results/evidence-16/roc-diagnostic.csv) và [đề xuất R1–R3](docs/research/fcg-node-evidence.md). Không thay ngưỡng chính thức. Đã bắt đầu vòng 2.
+1. Đối chiếu registry và hai monitor ở đầu file. Chạy `python scripts/audit_fixed_artifacts.py "$K"`. Khi đủ, cần 204 XAI cuối và 1.350 XAI trung gian. Kiểm tra lại hash và ngoại lệ parity s035 trước khi dựng `bash scripts/rebuild_bounded.sh "$K"`. Để tái lập toàn vòng 2 dùng `bash scripts/rebuild_residual.sh "$K"`.
+2. Kiểm tra cost v3, so từng seed với predictions. Cost vòng 1 v2 chưa qua parity nghiêm ngặt. Vòng 2 chưa đo cost. Không suy ra thứ hạng chi phí từ số chiều.
+3. Đánh giá [đề xuất vòng tiếp theo](docs/research/bounded-residual-gcn.md) trên train/validation. Giữ báo cáo phân tầng riêng bằng `scripts/report_gnn_strata.py`. Metric bổ sung theo mục 2.5 giao thức vẫn là đề xuất.
 
 ## Kernel residual-16 và evidence-cost (15/12/2026)
 
@@ -203,6 +218,6 @@ Mục tiêu 14/12 là một GNN mới đạt top 3 detection và XAI, top 3–4 
 | `residual-gcn_res48` | `thuyanh316/apkdetect-residual-olive-heights/1` | COMPLETE | PASS 3/3 seed (51 ckpt, 51 XAI) |
 | `residual-gcn_rank48` | `annhtnt/apkdetect-residual-topaz-bay/1` | COMPLETE | PASS 3/3 seed (51 ckpt, 51 XAI) |
 | `residual-gcn_both32` | `nguyenminhtran060113/apkdetect-residual-willow-ridge/1` | COMPLETE | PASS 3/3 seed (51 ckpt, 51 XAI) |
-| `residual-gcn_res32` | `buidinh0303/apkdetect-residual-fern-bluff/2` | RUNNING | v1 có 51 ckpt nhưng thiếu XAI test s13; đang chạy v2 |
+| `residual-gcn_res32` | `buidinh0303/apkdetect-residual-fern-bluff/2` | COMPLETE | PASS 3/3 seed (51 ckpt, 51 XAI) |
 | `residual-gcn_rank32` | `heykewtiie/apkdetect-residual-opal-meadow/1` | COMPLETE | PASS 3/3 seed (51 ckpt, 51 XAI) |
-| `evidence-cost` | `trietbackup/apkdetect-evidence-cost-birch-lagoon/2` | RUNNING | v1 lỗi parity `5,16e-4`; đang chạy v2 |
+| `evidence-cost` | `trietbackup/apkdetect-evidence-cost-birch-lagoon/2` | ERROR | 34/45 báo cáo, lệch xác suất 0,001263 ở gcn_concept10 seed 42 |

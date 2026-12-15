@@ -21,3 +21,7 @@ Ngày 14/12/2026. Mục tiêu là vào top 3 PR-AUC, top 3 riêng từng metric 
 - Báo TPR/FPR tại ngưỡng max-F1 validation từng seed, PR-AUC toàn test và theo năm, tầng có mã, CI ghép cặp, non-inferiority δ=0,01. Cost đo lại GCN-64/48/32 và GAT cùng phiên với 9 ứng viên. Các baseline ML và GNN còn lại dùng mốc lịch sử, cần kiểm tra sai lệch máy trước khi kết luận hạng sát ngưỡng.
 
 Nguồn và điều chỉnh ở [REFERENCES](../REFERENCES.md). Đây là phương án nội bộ, chưa có kết luận về tính mới hoặc hiệu quả.
+
+## Kết quả đủ chín cấu hình ngày 15/12
+
+Đã kiểm tra 27 seed-run, 432 checkpoint epoch và 27 checkpoint cuối. R7 dùng phiên bản 2, PR-AUC 0,7974, T1/T2 ΔC 0,4537/0,8235. R2 có PR-AUC cao nhất vòng 2 (0,8371), dưới GCN (0,8434). [Detection](../../results/residual-16/DETECTION.md) · [XAI](../../results/residual-16/leaderboard_v2.md) · [Thống kê huấn luyện](../../results/residual-16/diagnostics-per-seed.csv). Phân tích tiếp theo chuyển sang [kiểm soát nhánh concept](bounded-residual-gcn.md). Chưa đo cost cùng phiên cho R1–R9.

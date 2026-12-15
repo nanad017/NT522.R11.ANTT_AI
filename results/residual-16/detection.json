@@ -445,6 +445,32 @@
     },
     {
       "complete": true,
+      "f1": 0.6435407740275239,
+      "f1_sd": 0.010489361920659076,
+      "fpr": 0.018480492813141684,
+      "fpr_sd": 0.003556572500141432,
+      "mcc": 0.549606795612522,
+      "mcc_sd": 0.0065796170314984265,
+      "model": "gcn_res32",
+      "pr_auc": 0.7974274571435722,
+      "pr_auc_sd": 0.019962901076322776,
+      "precision": 0.9574101200113073,
+      "precision_sd": 0.006837600558355777,
+      "recall_tpr": 0.484775641025641,
+      "recall_tpr_sd": 0.013239352277130061,
+      "roc_auc": 0.773084162586216,
+      "roc_auc_sd": 0.019887412755894097,
+      "score_field": "probability",
+      "seeds": [
+        13,
+        42,
+        2026
+      ],
+      "tpr": 0.484775641025641,
+      "tpr_sd": 0.013239352277130061
+    },
+    {
+      "complete": true,
       "f1": 0.634226842650631,
       "f1_sd": 0.006409897106518997,
       "fpr": 0.021218343600273786,
@@ -629,6 +655,21 @@
       "verdict": "inferiority not excluded"
     },
     {
+      "ci95_high": -0.003162858457461175,
+      "ci95_low": -0.01640766306658908,
+      "complete": true,
+      "delta": -0.00959293616466017,
+      "margin": 0.01,
+      "new": "gcn_both32",
+      "reference": "gcn_res32",
+      "seeds": [
+        13,
+        42,
+        2026
+      ],
+      "verdict": "inferiority not excluded"
+    },
+    {
       "ci95_high": -0.0009579399982700018,
       "ci95_low": -0.03366387937206755,
       "complete": true,
@@ -636,6 +677,21 @@
       "margin": 0.01,
       "new": "gcn_both32",
       "reference": "gcn_rank32",
+      "seeds": [
+        13,
+        42,
+        2026
+      ],
+      "verdict": "inferiority not excluded"
+    },
+    {
+      "ci95_high": 0.0022231410517633706,
+      "ci95_low": -0.044592885232323645,
+      "complete": true,
+      "delta": -0.020766318693452912,
+      "margin": 0.01,
+      "new": "gcn_res32",
+      "reference": "gcn32",
       "seeds": [
         13,
         42,
@@ -674,6 +730,21 @@
       "verdict": "inferiority not excluded"
     },
     {
+      "ci95_high": -0.015828901724841665,
+      "ci95_low": -0.04839550009179652,
+      "complete": true,
+      "delta": -0.0318848030800295,
+      "margin": 0.01,
+      "new": "gcn_both64",
+      "reference": "gcn",
+      "seeds": [
+        13,
+        42,
+        2026
+      ],
+      "verdict": "inferiority not excluded"
+    },
+    {
       "ci95_high": -0.01729830634853671,
       "ci95_low": -0.05441529378352504,
       "complete": true,
@@ -704,12 +775,12 @@
       "verdict": "inferiority not excluded"
     },
     {
-      "ci95_high": -0.015828901724841665,
-      "ci95_low": -0.04839550009179652,
+      "ci95_high": -0.015169722116185703,
+      "ci95_low": -0.049620744019152715,
       "complete": true,
-      "delta": -0.0318848030800295,
+      "delta": -0.03211923471797029,
       "margin": 0.01,
-      "new": "gcn_both64",
+      "new": "gcn_both48",
       "reference": "gcn",
       "seeds": [
         13,
@@ -749,12 +820,27 @@
       "verdict": "inferiority not excluded"
     },
     {
-      "ci95_high": -0.015169722116185703,
-      "ci95_low": -0.049620744019152715,
+      "ci95_high": -0.0387660272201939,
+      "ci95_low": -0.07454611491934411,
       "complete": true,
-      "delta": -0.03211923471797029,
+      "delta": -0.05554541630519094,
       "margin": 0.01,
-      "new": "gcn_both48",
+      "new": "gcn_both32",
+      "reference": "gcn",
+      "seeds": [
+        13,
+        42,
+        2026
+      ],
+      "verdict": "inferiority not excluded"
+    },
+    {
+      "ci95_high": -0.027991781060147432,
+      "ci95_low": -0.0645570482963333,
+      "complete": true,
+      "delta": -0.04595248014053077,
+      "margin": 0.01,
+      "new": "gcn_res32",
       "reference": "gcn",
       "seeds": [
         13,
@@ -770,21 +856,6 @@
       "delta": -0.03880489108412777,
       "margin": 0.01,
       "new": "gcn_rank32",
-      "reference": "gcn",
-      "seeds": [
-        13,
-        42,
-        2026
-      ],
-      "verdict": "inferiority not excluded"
-    },
-    {
-      "ci95_high": -0.0387660272201939,
-      "ci95_low": -0.07454611491934411,
-      "complete": true,
-      "delta": -0.05554541630519094,
-      "margin": 0.01,
-      "new": "gcn_both32",
       "reference": "gcn",
       "seeds": [
         13,

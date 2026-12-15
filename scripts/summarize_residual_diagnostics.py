@@ -6,17 +6,22 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from android_models.training.residual_fixed import VARIANTS
+from android_models.training.residual_fixed import BOUNDED_VARIANTS, VARIANTS
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--collected", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--bounded", action="store_true")
     args = p.parse_args()
     rows = []
     for kind in VARIANTS:
-        root = args.collected / f"residual-{kind}/v1/apkdetect"
+        if (kind in BOUNDED_VARIANTS) != args.bounded:
+            continue
+        group = "bounded" if args.bounded else "residual"
+        version = "v2" if kind == "gcn_res32" else "v1"
+        root = args.collected / f"{group}-{kind}/{version}/apkdetect"
         for seed in [13, 42, 2026]:
             run = root / kind / f"seed_{seed}"
             history = json.loads((run / "history.json").read_text())
@@ -27,6 +32,11 @@ def main():
                 row["ranking_batch_fraction"] = row["rank_batches"] / row["total_batches"]
             if not kind.startswith("gcn_rank"):
                 report = root / "xai_v2" / f"{kind}-{seed}-test-v2.json"
+                if not report.exists() and (kind, seed) == ("gcn_res64_s035", 13):
+                    report = args.collected / "bounded-rescore/v1/apkdetect/xai_v2" / report.name
+                    if not report.exists():
+                        print(f"Missing {report}, skipping incomplete seed")
+                        continue
                 records = json.loads(report.read_text())["rows"]
                 base = np.array([r["base_logit"] for r in records])
                 residual = np.array([r["residual_logit"] for r in records])

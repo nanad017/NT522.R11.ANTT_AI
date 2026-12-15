@@ -33,3 +33,26 @@ Hai cơ chế điều tiết nhánh residual (`src/android_models/models/residua
 - So sánh trực tiếp từng cấu hình với `gcn` (đối chứng detection), `gcn_res64` (đối chứng residual không giới hạn) và toàn bộ 10 baseline cố định (7 GNN cho XAI).
 - Theo dõi `residual_abs_share` (kỳ vọng vùng cân bằng ~15–55%), `max_logit_error <= 1e-4`, PR-AUC toàn test + tầng `packed_stub`/`code` + theo năm, và cả 4 metric XAI chính (Grad×Input chuẩn và intrinsic báo riêng).
 - Ứng viên vào top 3 detection & XAI sẽ đo tiếp chi phí CPU batch 1 cùng `gcn`/`gat`.
+
+## Kết quả 15/12 và đề xuất vòng tiếp theo
+
+**Giữ B2 làm đối chứng chính cho phát triển tiếp.** Đây là cấu hình duy nhất trong sáu cấu hình có cận dưới CI ΔPR-AUC so với GCN trên −0,01. Vẫn cần cải thiện giải thích và kiểm chứng chi phí. Các hạng sau so từng ứng viên với 10 baseline detection và 7 baseline GNN đã khóa, không tính ứng viên khác vào tập đối chứng.
+
+| Chỉ số | GCN | B2 (α = 0,20) | Hạng B2 | Δ B2 − GCN [CI 95%] |
+|---|---:|---:|---:|---|
+| PR-AUC | 0,8434 | 0,8534 | 3 | +0,0100 [−0,0006, +0,0213] |
+| T1 ΔC | 0,0265 | 0,0664 | 4 | +0,0399 [+0,0351, +0,0449] |
+| T2 ΔC | 0,3843 | 0,3892 | 4 | +0,0049 [−0,0164, +0,0248] |
+| T1 κ@3 | 0,2823 | 0,3931 | 2 | +0,1108 [+0,0842, +0,1374] |
+| T2 κ@10 | 0,1452 | 0,1108 | 3 | −0,0344 [−0,0408, −0,0283] |
+
+[Detection](../../results/bounded-16/DETECTION.md) · [XAI](../../results/bounded-16/leaderboard_v2.md) · [Phân tầng](../../results/bounded-16/by-stratum.md) · [ROC](../../results/bounded-16/roc-diagnostic.csv). B3 đủ ba seed detection, còn thiếu test XAI seed 13. Chưa xếp hạng XAI B3. B2 chưa đạt mục tiêu top 3 cả bốn metric nên chưa kích hoạt lượt đo cost riêng.
+
+**Rủi ro chính nằm ở APK có mã.** PR-AUC của B2 trên 661 APK có mã tăng 0,0454 so với GCN, trong khi trên 242 APK packed/stub giảm 0,0062. Tại ngưỡng khóa, TPR hai nhóm là 4,63% và 94,69%. Năm 2026, κ@10 trên 156 APK có mã chỉ đạt 0,0292. Tỷ lệ malware và kích thước mẫu thay đổi theo năm, nên không suy diễn nguyên nhân từ PR-AUC theo năm.
+
+### Thử nghiệm đề xuất, chưa chạy
+
+1. Cố định B2, giữ nguyên backbone, α, 16 epoch, split và seed. Trước hết đo độ ổn định top node theo kích thước đồ thị và số node đồng điểm trên validation. Kiểm tra liệu nhiều node có cùng đặc trưng có làm thứ hạng biến động giữa seed.
+2. Thử một biến thể dùng hai lần dropout trên cùng FCG train, thêm phạt sai khác giữa hai phân bố đóng góp node nội tại đã chuẩn hóa. Giữ nguyên định danh node giữa hai lần. Đối chứng gồm B2 gốc và B2 chạy hai lần với cùng ngân sách nhưng chỉ dùng BCE. Đây là giả thuyết nội bộ. Ổn định giữa lần dropout có thể không chuyển thành ổn định giữa seed.
+3. Khóa trước hệ số loss bằng train, kiểm tra phân bố đóng góp không trở thành đều và chấm Grad×Input riêng với intrinsic. Loại phương án nếu κ tăng nhưng ΔC giảm trên validation. Báo cả T1 và T2, đặc biệt khoảng cách T1 ΔC đến baseline thứ ba (0,0886) và T2 ΔC đến 0,4435.
+4. Đánh giá đủ ba seed trên Kaggle T4 ×2. Không điều chỉnh ngưỡng bằng test. Báo PR-AUC, CI theo APK, TPR tại trần FPR 1/3/5% và kết quả từng tầng. Các so sánh tiếp theo trên test đã xem có tính thăm dò. Cần cohort độc lập trước khi khẳng định khả năng khái quát.

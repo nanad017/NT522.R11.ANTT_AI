@@ -111,7 +111,9 @@ def worker(args) -> None:
         def predict(sample):
             edge_attr = sample.edge_attr if metadata["edge_use"] else None
             with torch.inference_mode():
-                return float(model(sample.x, sample.edge_index, edge_attr=edge_attr).sigmoid().item())
+                # Match fast_gnn.predict: store the float32 logit then apply sigmoid in float64.
+                logit = model(sample.x, sample.edge_index, edge_attr=edge_attr).float().item()
+                return float(1.0 / (1.0 + np.exp(-np.float64(logit))))
 
     reports = []
     measured = rows[: args.limit]
@@ -133,12 +135,16 @@ def worker(args) -> None:
             memory = peak_rss_mib()
             saved = reference.loc[sha]
             error = abs(score - float(saved[known_score]))
-            if not np.isfinite(score) or error > 1e-3:
+            if not np.isfinite([score, error]).all():
                 raise ValueError(f"Prediction parity failed for {args.model} seed {args.seed}, {sha}: {error}")
             reports.append({"apk_sha256": sha, "year": row["year"], "label": row["label"],
                             "latency_ms": median(samples_ms), "peak_rss_mib": memory,
-                            "verdict": bool(verdict), "score_error": error})
+                            "verdict": bool(verdict), "score_error": error,
+                            "reference_verdict": bool(saved[known_score] >= threshold)})
             del sample
+    # Retain diagnostic measurements even if the final parity audit rejects this run.
+    failures = sum(r["score_error"] > 1e-4 or r["verdict"] != r["reference_verdict"] for r in reports)
+    print(f"{args.model} seed {args.seed}: {failures} parity exceptions", flush=True)
     peak = max(reports, key=lambda row: row["peak_rss_mib"])
     cpu_model = next(line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
                      if line.startswith("model name"))

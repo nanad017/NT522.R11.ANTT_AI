@@ -293,6 +293,10 @@ def main() -> None:
             "seeds_new": [int(r["seed"]) for r in by_model[new]],
             "seeds_reference": [int(r["seed"]) for r in by_model[ref]],
         }
+        if any(tuple(result[key]) != SEEDS for key in ("seeds_new", "seeds_reference")):
+            result["status"] = "thiếu seed"
+            pairs.append(result)
+            continue
         for metric in PRIMARY:
             a, b = per_apk[new].get(metric), per_apk[ref].get(metric)
             if a is None or b is None:

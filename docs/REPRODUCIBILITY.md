@@ -35,3 +35,17 @@ train = [row for row in rows if row["split"] == "train" and row["classical_path"
 fit_vectorizer(iter_named_records(train), Path(os.environ["APK_WORK"]) / "vocabulary")
 PYCODE
 ```
+
+## Kiểm kê và dựng lại kết quả GNN cố định
+
+Chạy trên nhánh nghiên cứu, từ gốc repo với ORICO đã gắn. Các lệnh này chỉ đọc artifact và dựng báo cáo local.
+
+```bash
+conda activate apk
+K=/run/media/odixe/ORICO/apkdetect/kaggle
+python scripts/audit_fixed_artifacts.py "$K"
+bash scripts/rebuild_residual.sh "$K"
+bash scripts/rebuild_bounded.sh "$K"
+```
+
+Kiểm kê trả về mã khác 0 nếu còn thiếu artifact, kể cả khi kernel đang chạy. [Bàn giao](../CONTINUE.md) ghi exact ref và cách phục hồi. Kiểm tra header safetensors không thay cho thử tải lại mô hình. Vòng 2 dùng res32 v2. Vòng 3 lấy test seed 13 của s035 từ bounded-rescore, giữ nguyên dự đoán và checkpoint ở v1. Hai script dựng bảng không gửi notebook.

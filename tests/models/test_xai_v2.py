@@ -181,3 +181,15 @@ def test_evidence_xai_v2_on_connected_graph():
                                  np.random.default_rng(42), attribution_mode=method)
         assert res["method"] == method
         assert all(np.isfinite(c["c_score"]) for c in res["curves"])
+
+
+def test_score_rounding_guard():
+    from types import SimpleNamespace
+    from android_models.xai.tier1_concepts import _score_matches
+
+    cal = SimpleNamespace(score_kind="logit", raw_threshold=0, transform_scalar=lambda x: x / 4 + .5)
+    assert _score_matches(-.02884102, -.02873755, cal)
+    assert not _score_matches(-.00006, .00006, cal)
+    assert not _score_matches(.4, .4003, cal)
+    cal.transform_scalar = lambda x: x
+    assert not _score_matches(.01, .01015, cal)

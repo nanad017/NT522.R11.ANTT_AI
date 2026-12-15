@@ -41,6 +41,20 @@ RawScoreFn = Callable[[frozenset[str]], float]
 RawScoreBatchFn = Callable[[list[frozenset[str]]], list[float]]
 
 
+def _score_matches(raw: float, saved: float, calibrator: PlattCalibrator) -> bool:
+    if not (np.isfinite(raw) and np.isfinite(saved)):
+        return False
+    if np.isclose(raw, saved, rtol=1e-4, atol=1e-4):
+        return True
+    # Near zero, GPU scatter rounding can exceed the absolute tolerance.
+    return (
+        calibrator.score_kind == "logit"
+        and abs(raw - saved) <= 2e-4
+        and (raw >= calibrator.raw_threshold) == (saved >= calibrator.raw_threshold)
+        and abs(calibrator.transform_scalar(raw) - calibrator.transform_scalar(saved)) <= 1e-4
+    )
+
+
 def evaluate_tier1_concepts(
     score_raw: RawScoreFn,
     calibrator: PlattCalibrator,
@@ -78,7 +92,7 @@ def evaluate_tier1_concepts(
         return raw_cache[mask]
 
     orig_raw = raw_of(frozenset())
-    if not np.isclose(orig_raw, expected_raw_score, rtol=1e-4, atol=1e-4):
+    if not _score_matches(orig_raw, expected_raw_score, calibrator):
         raise ValueError(
             f"checkpoint raw score {orig_raw} differs from stored score {expected_raw_score}"
         )

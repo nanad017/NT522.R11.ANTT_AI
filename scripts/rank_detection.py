@@ -77,10 +77,30 @@ def paired_pr_auc_bootstrap(
     point = mean_ap(new, full) - mean_ap(ref, full)
     rng = np.random.default_rng(seed)
     strata = [np.flatnonzero(y == c) for c in (0, 1)]
+    # Resampling changes multiplicities, never the order of distinct scores.
+    # Integrate precision at the end of each tie group, as in sklearn.
+    def prepare(score):
+        order = np.argsort(score)[::-1]
+        ends = np.r_[np.flatnonzero(np.diff(score[order])), len(order) - 1]
+        return order, ends
+
+    def ap(weights, order, ends):
+        sorted_weights = weights[:, order]
+        tp = np.cumsum(sorted_weights * y[order], axis=1)[:, ends]
+        total = np.cumsum(sorted_weights, axis=1)[:, ends]
+        precision = tp / np.maximum(total, 1)
+        return (precision * np.diff(tp, axis=1, prepend=0)).sum(axis=1) / len(strata[1])
+
+    groups = [[prepare(score) for score in scores] for scores in (new, ref)]
     deltas = np.empty(resamples)
-    for b in range(resamples):
-        idx = np.concatenate([rng.choice(s, size=s.size, replace=True) for s in strata])
-        deltas[b] = mean_ap(new, idx) - mean_ap(ref, idx)
+    for start in range(0, resamples, 128):
+        batch = deltas[start:start + 128]
+        weights = np.zeros((len(batch), len(y)), dtype=np.int32)
+        for row in weights:
+            idx = np.concatenate([rng.choice(s, size=s.size, replace=True) for s in strata])
+            row[:] = np.bincount(idx, minlength=len(y))
+        left, right = (np.mean([ap(weights, *item) for item in group], axis=0) for group in groups)
+        batch[:] = left - right
     lo, hi = np.percentile(deltas, [2.5, 97.5])
     return {"delta": point, "ci95_low": float(lo), "ci95_high": float(hi)}
 

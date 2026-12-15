@@ -59,6 +59,7 @@ def main() -> None:
             report["apks"] != len(cohort)
             or not np.all(np.isfinite(latencies) & (latencies > 0))
             or not np.all(np.isfinite(rss) & (rss > 0))
+            or any(row["verdict"] != row.get("reference_verdict", row["verdict"]) for row in rows)
             or not np.all(np.isfinite(score_errors) & (score_errors >= 0) & (score_errors <= 1e-4))
             or not np.isclose(np.percentile(latencies, 95), report["latency_ms_p95"])
             or not np.isclose(rss.max(), report["peak_rss_mib"])

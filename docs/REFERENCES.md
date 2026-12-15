@@ -98,3 +98,7 @@ Tài liệu này tổng hợp đầy đủ các bài báo khoa học và tài li
 ## GCN vòng 2 ngày 14/12/2026
 
 Giữ encoder GCN của Kipf & Welling như vòng 1. [RankNet, Burges và cộng sự, ICML 2005](https://www.microsoft.com/en-us/research/publication/learning-to-rank-using-gradient-descent/) là cơ sở của pairwise logistic loss. Quy tắc ghép cặp theo log2 kích thước FCG, hệ số 0,5 và nhánh trung bình theo 11 concept khởi tạo 0 là lựa chọn nội bộ trong [R1–R9](research/residual-gcn.md).
+
+### GCN với nhánh concept có giới hạn
+
+[Vòng 3](research/bounded-residual-gcn.md) giữ GCN và nhánh concept vòng 2. Nhân logit nhánh với α hoặc dùng b × tanh(logit/b) là hai điều chỉnh nội bộ để kiểm soát tỷ trọng nhánh. Giải thích Grad×Input dùng chung giao thức, phân rã nội tại báo riêng. Đề xuất nhất quán đóng góp node giữa hai lần dropout là giả thuyết nội bộ tiếp nối đối chứng Self-Consistency, chưa có kết quả thực nghiệm.

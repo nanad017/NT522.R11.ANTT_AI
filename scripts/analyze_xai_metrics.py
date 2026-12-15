@@ -92,6 +92,15 @@ def main() -> None:
             if data.get("split") == args.split and data["rows"] and "nodes" in data["rows"][0]:
                 by_model[data["model"]].append(data)
 
+    for model, reports in list(by_model.items()):
+        seeds = [int(r["seed"]) for r in reports]
+        if len(seeds) != len(set(seeds)):
+            raise ValueError(f"Duplicate seeds for {model}")
+        if sorted(seeds) != [13, 42, 2026]:
+            print(f"Skipping incomplete model {model} with seeds {seeds}")
+            del by_model[model]
+    if not by_model:
+        raise ValueError("No complete three-seed panel")
     rng = np.random.default_rng(0)
     unit_values: dict[str, dict[tuple[str, int], float]] = defaultdict(dict)
     widths: dict[str, list[float]] = defaultdict(list)
