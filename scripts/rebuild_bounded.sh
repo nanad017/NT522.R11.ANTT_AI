@@ -20,6 +20,7 @@ reports=("${roots[@]/%//xai_v2}")
 extra=$C/bounded-rescore/v1/apkdetect
 if [[ -s $extra/../.collected.json ]]; then
     test -s "$extra/xai_v2/gcn_res64_s035-13-test-v2.json"
+    python scripts/audit_bounded_rescore.py "$C" --output "$out/rescore-audit.csv"
     roots+=("$extra")
     reports+=("$extra/xai_v2")
 fi

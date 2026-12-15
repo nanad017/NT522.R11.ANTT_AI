@@ -1,0 +1,12 @@
+model,seed,n,same_environment_fields,max_score_error,over_1e_minus_4,verdict_changes,max_changed_margin
+gcn_concept10,2026,903,True,5.705483441365011e-06,0,3,1.75396585033738e-08
+gcn_concept10,42,903,True,0.0012628067446339153,1,0,0.0
+linear_svm,13,903,True,0.0,0,0,0.0
+linear_svm,2026,903,True,0.0,0,0,0.0
+linear_svm,42,903,True,0.0,0,0,0.0
+random_forest,13,903,True,4.440892098500626e-16,0,0,0.0
+random_forest,2026,903,True,4.440892098500626e-16,0,0,0.0
+random_forest,42,903,True,2.220446049250313e-16,0,0,0.0
+xgboost,13,903,True,0.0,0,0,0.0
+xgboost,2026,903,True,0.0,0,0,0.0
+xgboost,42,903,True,0.0,0,0,0.0

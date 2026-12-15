@@ -46,9 +46,15 @@ Hai cơ chế điều tiết nhánh residual (`src/android_models/models/residua
 | T1 κ@3 | 0,2823 | 0,3931 | 2 | +0,1108 [+0,0842, +0,1374] |
 | T2 κ@10 | 0,1452 | 0,1108 | 3 | −0,0344 [−0,0408, −0,0283] |
 
-[Detection](../../results/bounded-16/DETECTION.md) · [XAI](../../results/bounded-16/leaderboard_v2.md) · [Phân tầng](../../results/bounded-16/by-stratum.md) · [ROC](../../results/bounded-16/roc-diagnostic.csv). B3 đủ ba seed detection, còn thiếu test XAI seed 13. Chưa xếp hạng XAI B3. B2 chưa đạt mục tiêu top 3 cả bốn metric nên chưa kích hoạt lượt đo cost riêng.
+[Detection](../../results/bounded-16/DETECTION.md) · [XAI](../../results/bounded-16/leaderboard_v2.md) · [Phân tầng](../../results/bounded-16/by-stratum.md) · [ROC](../../results/bounded-16/roc-diagnostic.csv). B3 đủ ba seed sau khi chấm bù ngày 16/12. B2 chưa đạt mục tiêu top 3 cả bốn metric nên chưa kích hoạt lượt đo cost riêng.
 
 **Rủi ro chính nằm ở APK có mã.** PR-AUC của B2 trên 661 APK có mã tăng 0,0454 so với GCN, trong khi trên 242 APK packed/stub giảm 0,0062. Tại ngưỡng khóa, TPR hai nhóm là 4,63% và 94,69%. Năm 2026, κ@10 trên 156 APK có mã chỉ đạt 0,0292. Tỷ lệ malware và kích thước mẫu thay đổi theo năm, nên không suy diễn nguyên nhân từ PR-AUC theo năm.
+
+### Kết quả chấm bù B3 ngày 16/12
+
+B3 đạt T1 ΔC 0,1292, T2 ΔC 0,4847, T1 κ@3 0,3741 và T2 κ@10 0,1733. Hạng tương ứng 1/2/2/2 khi so từng chỉ số với bảy GNN cố định. PR-AUC toàn test 0,8390, Δ so với GCN −0,0043 [−0,0205, +0,0111]. Cận dưới thấp hơn −0,01. B3 chưa đạt tiêu chí detection và chưa đủ điều kiện đo cost theo kế hoạch.
+
+Trên 661 APK có mã, B3 đạt PR-AUC 0,5314 so với B2 0,5339. Trên 242 APK packed/stub, B3 đạt 0,9598 so với B2 0,9781. Giữ B2 làm đối chứng detection và B3 làm đối chứng XAI cho các thử nghiệm tăng TPR. [Kiểm toán chấm bù](../../results/bounded-16/rescore-audit.csv) · [Validation theo epoch](../../results/bounded-16/epochs/validation-by-epoch.csv).
 
 ### Thử nghiệm đề xuất, chưa chạy
 

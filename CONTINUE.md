@@ -1,37 +1,35 @@
 # Bàn giao apkdetect
 
-Cập nhật 15/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda env `apk`.
+Cập nhật 16/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda env `apk`.
 
 Đọc trước: [CONTEXT.md](CONTEXT.md) · [Giao thức XAI v2 cho GNN](docs/RESEARCH_GAP_AND_XAI_V2.md) · [LESSON.md](LESSON.md) · [LESSON_OP.md](LESSON_OP.md) · [Khảo cứu metric](docs/research/gnn-xai-evaluation.md) · [Khảo cứu baseline giải thích](docs/research/gnn-explainable-baselines.md).
 
-## Bàn giao tối 15/12/2026
+## Bàn giao 16/12/2026
 
-Đọc [kết luận và hướng tiếp theo](docs/research/bounded-residual-gcn.md) và [bài học 22–27](LESSON.md). Ưu tiên B2 `gcn_res64_s02`, PR-AUC 0,8534 (hạng 3), không thua kém GCN theo δ = 0,01. Hạng T1 ΔC / T2 ΔC / T1 κ@3 / T2 κ@10 là 4/4/2/3 so với bảy GNN. Chưa đạt đủ mục tiêu XAI, chưa có cost B2. Chưa gửi thí nghiệm mới cho hướng nhất quán node.
+Đọc [kết luận và hướng tiếp theo](docs/research/bounded-residual-gcn.md) và [bài học 22–32](LESSON.md). Ưu tiên B2 `gcn_res64_s02`, PR-AUC 0,8534 (hạng 3), không thua kém GCN theo δ = 0,01. Hạng T1 ΔC / T2 ΔC / T1 κ@3 / T2 κ@10 là 4/4/2/3 so với bảy GNN. Chưa đạt đủ mục tiêu XAI, chưa có cost B2. Chưa gửi thí nghiệm mới cho hướng nhất quán node.
 
-`K=/run/media/odixe/ORICO/apkdetect/kaggle`. Lưu theo `$K/xai-v2-collected/<collector>/v<version>/apkdetect`. Nhật ký `$K/bounded-16/inventory.log` kiểm tra 57 ref, 55 có marker. Bộ 34 GNN cố định × 3 seed đủ **1.734/1.734 checkpoint** (1.632 epoch và 102 cuối), 203/204 XAI cuối, 1.305/1.350 XAI validation trung gian theo kế hoạch. Kiểm kê kiểm tra metadata, header trọng số và file. Các log `{residual-16,bounded-16}/recheck.log` kiểm tra thêm tensor hữu hạn, SHA dự đoán, cấu hình, cohort và provenance cho 27 + 15 seed. Kiểm tra local `python -m pytest -o addopts='' -q` qua 38 test, 9 cảnh báo.
+`K=/run/media/odixe/ORICO/apkdetect/kaggle`. Lưu theo `$K/xai-v2-collected/<collector>/v<version>/apkdetect`. Nhật ký `$K/bounded-16/inventory-final.log` kiểm tra 57/57 ref có marker đúng phiên bản. Bộ 34 GNN cố định × 3 seed đủ **1.734/1.734 checkpoint** (1.632 epoch và 102 cuối), 204/204 XAI cuối, 1.350/1.350 XAI validation trung gian theo kế hoạch. Kiểm kê kiểm tra metadata, header trọng số và file. Các log `{residual-16,bounded-16}/recheck.log` kiểm tra thêm tensor hữu hạn, SHA dự đoán, cấu hình, cohort và provenance cho 27 + 15 seed, thêm 3 seed B3 ở `$K/bounded-16/s035-recheck.log`. Kiểm tra local `python -m pytest -o addopts='' -q` qua 38 test, 9 cảnh báo.
 
-### Hai lượt phục hồi và theo dõi
+### Phục hồi hoàn tất ngày 16/12
 
-| Collector | Exact ref | Lần kiểm tra 21:37 UTC+7 | Đầu ra cần kiểm |
+| Collector | Exact ref | Kaggle | Đầu ra đã kiểm |
 |---|---|---|---|
-| bounded-rescore | `ohkazu/apkdetect-bounded-sage-bay/1` | RUNNING | test s035 seed 13 và 45 validation epoch 1–15, overlay 2f0f35a01c22 |
-| evidence-cost-recovery | `trietbackup/apkdetect-evidence-cost-birch-lagoon/3` | RUNNING | 2 seed gcn_concept10 (42, 2026) và 9 lượt ML, overlay 58204ba5d5f9 |
+| bounded-rescore | `ohkazu/apkdetect-bounded-sage-bay/1` | COMPLETE | 1 test B3 seed 13 và 45 validation epoch 1–15, overlay 2f0f35a01c22 |
+| evidence-cost-recovery | `trietbackup/apkdetect-evidence-cost-birch-lagoon/3` | COMPLETE | 2 seed gcn_concept10 và 9 lượt ML, overlay 58204ba5d5f9 |
 
-Hai job local dùng delivery queue. Dùng `~/.codex/skills/codex-long-jobs/scripts/codex-long-jobs status --name <job>` trước khi khởi động lại. State tại `~/.codex/long-jobs/jobs/<job>/state.json`. Không chạy trùng nếu còn tiến trình. Tắt máy sẽ dừng monitor local.
-
-- `apkdetect-recovery-1215`, supervisor 18965, log `$K/bounded-16/recovery-monitor.log`. Monitor tự kiểm tra hai exact ref mỗi 10 phút, tối đa 20 giờ, tải bằng `pull_resumable.py` và kiểm tra file. Nếu dừng, sau khi gắn ORICO chạy `python -u "$K/bounded-16/recover.py"` từ gốc repo. Không gửi lại kernel chỉ vì mất monitor.
+- `apkdetect-recovery-1215` đã kết thúc thành công, exit 0. Log `$K/bounded-16/recovery-monitor.log` có `RECOVERY_FILES_VERIFIED`. Không chạy lại monitor. [Kiểm toán XAI](results/bounded-16/rescore-audit.csv) khớp SHA-256 trọng số, metadata và predictions cả 46 báo cáo. Một APK test cần dung sai bổ sung, nhãn giữ nguyên.
 - `apkdetect-curves-1215` đã hoàn tất lúc 21:39 ngày 15/12. State `succeeded`, exit 0, log `$K/residual-16/curves-monitor.log` có `EPOCHS_VERIFIED`. Đã kiểm tra [432 dòng theo seed](results/residual-16/epochs/validation-per-seed.csv) và [144 dòng theo epoch](results/residual-16/epochs/validation-by-epoch.csv). Đủ 9 cấu hình × 16 epoch × 3 seed trên 584 APK validation, không trùng khóa hay thiếu XAI. Trung bình và SD mẫu của sáu metric detection khớp dữ liệu từng seed với sai số ≤ 1e-12. Chỉ khi cần tái lập mới chạy `bash scripts/rebuild_residual.sh "$K" epochs`.
-- Log gửi ở `$K/bounded-16/rescore-push.log` và `$K/evidence-16/cost-v3-push.log`. Khi thu xong, xác minh riêng sai số, nhãn và tính tương thích CPU trước khi công bố cost. Không gộp v2 và v3 thành một lượt đo cùng máy.
+- Log gửi ở `$K/bounded-16/rescore-push.log` và `$K/evidence-16/cost-v3-push.log`. [Cost v3](results/evidence-16/cost-v3-audit.csv) có đủ 9.933 phép đo. Seed 42 lệch xác suất 0,001263 trên một APK. Seed 2026 đổi 3 nhãn. Không xếp hạng chung v2 và v3.
 
 ### Vòng 3
 
-[Detection](results/bounded-16/DETECTION.md) · [XAI](results/bounded-16/leaderboard_v2.md) · [Phân tầng](results/bounded-16/by-stratum.md) · [ROC](results/bounded-16/roc-diagnostic.csv) · [Meta-evaluation](results/bounded-16/metric-analysis.md). B3 đủ ba seed detection. XAI B3 thiếu test seed 13, loại khỏi so sánh CI, Pareto và meta-evaluation.
+[Detection](results/bounded-16/DETECTION.md) · [XAI](results/bounded-16/leaderboard_v2.md) · [Phân tầng](results/bounded-16/by-stratum.md) · [ROC](results/bounded-16/roc-diagnostic.csv) · [Meta-evaluation](results/bounded-16/metric-analysis.md). B3 đã đủ ba seed detection và XAI. Giữ v1 gốc và đọc bổ sung 46 báo cáo từ bounded-rescore. [Đường cong validation](results/bounded-16/epochs/validation-by-epoch.csv) đủ 96 dòng và [288 dòng từng seed](results/bounded-16/epochs/validation-per-seed.csv), mỗi lượt 584 APK.
 
 | Collector | Exact ref | Kaggle | Checkpoint / XAI |
 |---|---|---|---|
 | bounded-gcn_res64_s01 | `minhtriethihi/apkdetect-bounded-amber-cove/1` | COMPLETE | 51 / 51 |
 | bounded-gcn_res64_s02 | `hiulhuy/apkdetect-bounded-birch-ridge/1` | COMPLETE | 51 / 51 |
-| bounded-gcn_res64_s035 | `ohkazu/apkdetect-bounded-cedar-vale/1` | ERROR | 51 / 5 |
+| bounded-gcn_res64_s035 | `ohkazu/apkdetect-bounded-cedar-vale/1` | ERROR | 51 / 5 gốc + 46 chấm bù |
 | bounded-gcn_res64_b10 | `thuyanh316/apkdetect-bounded-delta-crest/1` | COMPLETE | 51 / 51 |
 | bounded-gcn_res64_b20 | `annhtnt/apkdetect-bounded-elm-shore/1` | COMPLETE | 51 / 51 |
 | bounded-gcn_res48_b15 | `nguyenminhtran060113/apkdetect-bounded-fern-meadow/1` | COMPLETE | 51 / 51 |
@@ -203,8 +201,8 @@ Dual-Channel dùng hai nhánh GSAT-GINE và linear global mean trên FCG, kết 
 
 ## Việc tiếp theo, theo thứ tự
 
-1. Đối chiếu registry và monitor apkdetect-recovery-1215 ở đầu file. Chạy `python scripts/audit_fixed_artifacts.py "$K"`. Khi đủ, cần 204 XAI cuối và 1.350 XAI trung gian. Kiểm tra lại hash và ngoại lệ parity s035 trước khi dựng `bash scripts/rebuild_bounded.sh "$K"`. Để tái lập toàn vòng 2 dùng `bash scripts/rebuild_residual.sh "$K"`.
-2. Kiểm tra cost v3, so từng seed với predictions. Cost vòng 1 v2 chưa qua parity nghiêm ngặt. Vòng 2 chưa đo cost. Không suy ra thứ hạng chi phí từ số chiều.
+1. Ưu tiên tăng TPR trên APK có mã, kiểm soát FPR. Chưa khóa trần FPR vận hành. Giữ nguyên kết quả max-F1 hiện tại. Lệnh tái lập bảng là `bash scripts/rebuild_bounded.sh "$K"` và `bash scripts/rebuild_residual.sh "$K"`.
+2. Trước khi công bố cost, cần kiểm chứng sigmoid float64 và tái đo cùng phiên. Vòng 2 chưa đo cost. Không suy ra thứ hạng chi phí từ số chiều.
 3. Đánh giá [đề xuất vòng tiếp theo](docs/research/bounded-residual-gcn.md) trên train/validation. Giữ báo cáo phân tầng riêng bằng `scripts/report_gnn_strata.py`. Metric bổ sung theo mục 2.5 giao thức vẫn là đề xuất.
 
 ## Kernel residual-16 và evidence-cost (15/12/2026)
@@ -221,3 +219,7 @@ Dual-Channel dùng hai nhánh GSAT-GINE và linear global mean trên FCG, kết 
 | `residual-gcn_res32` | `buidinh0303/apkdetect-residual-fern-bluff/2` | COMPLETE | PASS 3/3 seed (51 ckpt, 51 XAI) |
 | `residual-gcn_rank32` | `heykewtiie/apkdetect-residual-opal-meadow/1` | COMPLETE | PASS 3/3 seed (51 ckpt, 51 XAI) |
 | `evidence-cost` | `trietbackup/apkdetect-evidence-cost-birch-lagoon/2` | ERROR | 34/45 báo cáo, lệch xác suất 0,001263 ở gcn_concept10 seed 42 |
+
+Chẩn đoán B2 ngày 15/12 ghi ở [bài học 30](LESSON.md). Giữ ngưỡng max-F1 validation cho kết quả chính.
+
+Ưu tiên tăng TPR, đặc biệt trên APK có mã. Chưa chốt mức FPR vận hành. [Phân tích ngưỡng B2](results/bounded-16/tpr-budget.csv) có 90 dòng, đối chiếu đúng TP/FP/TN/FN max-F1 ở cả ba seed và ba nhóm test. Tái lập bằng `PYTHONPATH=src python scripts/report_tpr_budget.py "$K/xai-v2-collected/bounded-gcn_res64_s02/v1/apkdetect/gcn_res64_s02" --output results/bounded-16/tpr-budget.csv`. Giữ nguyên ngưỡng benchmark. Xem bài học 31.

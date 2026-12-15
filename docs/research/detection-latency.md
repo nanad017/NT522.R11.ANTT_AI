@@ -20,3 +20,5 @@ Bảng detection dùng **bộ nhớ đỉnh khi suy luận (MiB)**, cùng phạm
 ## Kiểm toán 15/12/2026
 
 [Evidence cost v2](../../results/evidence-16/cost-v2-audit.csv) có 34/45 báo cáo và 19 quyết định khác nhãn gốc. Chạy `python scripts/audit_evidence_cost.py "$K/xai-v2-collected" --output results/evidence-16/cost-v2-audit.csv` để đối chiếu. Dùng logit float32 chuyển sang float64 trước sigmoid như lúc tạo predictions. Giữ đầy đủ số đo ngay cả khi có sai lệch để chẩn đoán. Bảng tổng hợp nghiêm ngặt yêu cầu sai số ≤ 1e-4 và nhãn trùng khi có reference_verdict. Với báo cáo cũ thiếu trường này, đối chiếu trực tiếp với parquet. Không coi v2 cộng v3 là phép đo cùng phiên.
+
+Ngày 16/12 đã kiểm tra [11 báo cáo v3](../../results/evidence-16/cost-v3-audit.csv) bằng `python scripts/audit_cost_recovery.py "$K/xai-v2-collected" --output results/evidence-16/cost-v3-audit.csv`. Cả 9 lượt ML khớp nhãn gốc. Với gcn_concept10, seed 42 có một sai số 0,001263 nhưng không đổi nhãn, seed 2026 có ba nhãn thay đổi dù sai số tối đa chỉ 5,71×10⁻⁶. V3 dùng sigmoid cũ, chưa kiểm chứng bản sửa float64. Đã thu đủ 45 lượt qua hai phiên, chưa đủ điều kiện công bố bảng chi phí chung.
