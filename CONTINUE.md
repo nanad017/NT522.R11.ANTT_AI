@@ -1,33 +1,35 @@
 # Bàn giao apkdetect
 
-Cập nhật 17/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda env `apk`.
+Cập nhật 18/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda env `apk`.
 
 Đọc trước: [CONTEXT.md](CONTEXT.md) · [Giao thức XAI v2 cho GNN](docs/RESEARCH_GAP_AND_XAI_V2.md) · [LESSON.md](LESSON.md) · [LESSON_OP.md](LESSON_OP.md) · [Khảo cứu metric](docs/research/gnn-xai-evaluation.md) · [Khảo cứu baseline giải thích](docs/research/gnn-explainable-baselines.md).
 
-## Bàn giao 17/12/2026
+## Bàn giao 18/12/2026
 
-**Tạm dừng theo yêu cầu lúc 22:28 UTC+7.** Máy có thể tắt. Không hủy kernel Kaggle. Chủ dự án muốn chuyển sang phần khác khi quay lại. Không tự gửi thêm job. K=/run/media/odixe/ORICO/apkdetect/kaggle.
+Cập nhật 04:50 UTC+7. K=/run/media/odixe/ORICO/apkdetect/kaggle. Không tự gửi thêm job.
 
-### Transfer-17 đã gửi đủ 75 lượt
+### Transfer-17 · đang thu, còn 2/36 notebook
 
-[Thiết kế](docs/research/transfer-17.md) · [75 dòng exact ref, collector, seed và thứ tự GPU](results/transfer-17/jobs.csv). 36/36 notebook Kaggle private T4 ×2 v1 đã xác nhận RUNNING 22:26, 72 lượt đầu và ba lượt nối trong notebook. Cùng overlay 8caf1a86e9afbfbce48cf9ce7704554b72a735429484e0d1bbde99175765e94f, tree dirty, 16 epoch. Chưa thu kết quả. Theo yêu cầu riêng đợt này đã gửi song song bỏ thời gian chờ guard nội bộ, không sửa guard chung. Đã xác minh quyền đọc, slot, quota, biên nhận, status, registry và collector. Không chạy lại send.py.
+[Thiết kế](docs/research/transfer-17.md) · [75 lượt, exact ref, collector](results/transfer-17/jobs.csv). Cùng overlay 8caf1a86e9af…, 16 epoch, T4 ×2 private. Đã thu 34/36 notebook vào $K/xai-v2-collected/transfer17-<tên>/v1, không có ERROR hay CANCEL. Còn `sonlebaodac/apkdetect-transfer-alder-bay/1` và `emtrangtri/apkdetect-transfer-copper-dawn/1` (GINE hard_consistent và GINE consistent seed 13) RUNNING lúc 04:35. Mỗi seed consistent mất 4,3–4,8 h trên các backbone khác.
 
-Xem $K/transfer-17/{plan.json,status.json,*.accepted,send.log,baseline.log,tests.log}. Local 63 test qua, 10 cảnh báo, đã kiểm 15 baseline validation. Khi cần thu, kiểm tra mount và exact refs, dùng pull_resumable.py như hai vòng trước với từng collector từ jobs.csv. Chạy scripts/audit_transfer.py sau khi đủ đầu vào. Mỗi model có thể nằm ở nhiều notebook. Không tạo notebook mới cho ref chưa kiểm tra. Chưa có monitor local cho Transfer-17.
+Monitor `$K/transfer-17/monitor.py` chạy trong Conda apk từ gốc repo, log `~/.codex/long-jobs/transfer17-pull.log`. Script bỏ qua thư mục đã có .collected.json, không push, in TRANSFER17_COLLECTED khi đủ. Nếu phiên ngắt, kiểm tra mount rồi chạy lại monitor.
 
-**20:10 UTC+7** ORICO đã gắn lại, đã sync, không ghi nhận EIO mới khi tải. Hai job apkdetect-{node,fpr}-1217c exit 0, FINAL_INVENTORY_OK ở ~/.codex/long-jobs/jobs/apkdetect-node-1217b/{node,fpr}-resume.log. Đã thu 8/8 ref v1 vào $K/xai-v2-collected/{node17,fpr17}-<model>/v1, kiểm toán đủ 24 lượt, 408 checkpoint, 24 XAI cuối và đối chiếu hash 250 XAI trung gian. Hai single COMPLETE, sáu kernel khác CANCEL_ACKNOWLEDGED. Cần chấm bù 110 XAI validation theo results/{node,fpr}-17/missing-validation.csv trước khi dựng bảng đủ epoch. Không chạy lại monitor cũ.
+Đã kiểm toán đạt 23/25 model, 69 lượt seed (`scripts/audit_transfer.py`, log `~/.codex/long-jobs/transfer17-audit-partial.log`). Sai số logit lớn nhất 9,5e-6, không fallback. Còn transfer_gine_consistent và transfer_gine_hard_consistent.
 
-### Chấm bù validation trên Kaggle · monitor local đã dừng
+Sau khi thu đủ, chạy theo thứ tự trong Conda apk từ gốc repo:
 
-K=/run/media/odixe/ORICO/apkdetect/kaggle. Lúc 20:32 UTC+7 sáu kernel chấm bù đã nhận trạng thái RUNNING, job apkdetect-repair17-submit. Log job apkdetect-repair17-pull ở ~/.codex/long-jobs/repair17-pull.log, thu vào $K/xai-v2-collected, kiểm toán 110 báo cáo theo scripts/audit_validation_repair.py và dựng hai bảng validation. Kiểm tra REPAIR17_REBUILT và $K/repair-17/{node,fpr}.rebuild.log. Không ghi đè output gốc. Đã dừng monitor local lúc 22:27:44 sau khi ghi và kiểm toán 47/110 báo cáo gồm node_control 13, node_consistency 15, hard_consistent 19. Còn hard_double 23, random_consistent 21, random_double 19. Chưa dựng lại bảng đường cong. Khi nối thu, kiểm tra marker rồi chạy lại $K/repair-17/monitor.py trong Conda apk từ gốc repo với log mới trên ổ trong. Script bỏ qua tải lại khi có marker và không push.
+```bash
+export PYTHONPATH="$PWD/src:$PWD/scripts"
+python scripts/audit_transfer.py "$K"
+python scripts/audit_transfer.py "$K" $(tail -n +2 results/transfer-17/jobs.csv | cut -d, -f1 | sort -u)
+python scripts/report_transfer.py "$K"   # results/transfer-17, TRANSFER_PANEL 30 40
+```
 
-| Collector | Exact ref |
-|---|---|
-| repair17-gcn_fpr_hard_consistent | `annhannh331/apkdetect-repair17-gcn-fpr-hard-consistent/1` |
-| repair17-gcn_fpr_hard_double | `outlookcheck/apkdetect-repair17-gcn-fpr-hard-double/1` |
-| repair17-gcn_fpr_random_consistent | `emtrangtri/apkdetect-repair17-gcn-fpr-random-consistent/1` |
-| repair17-gcn_fpr_random_double | `sonlebaodac/apkdetect-repair17-gcn-fpr-random-double/1` |
-| repair17-gcn_node_consistency | `chuchimnon/apkdetect-repair17-gcn-node-consistency/1` |
-| repair17-gcn_node_control | `catbaochau/apkdetect-repair17-gcn-node-control/1` |
+`report_transfer.py` đã chạy thử trên 24 model của bốn backbone đủ seed vào scratch, ra TRANSFER_PANEL 24 32. Chưa công bố số liệu. Sau đó viết kết quả vào docs/research/transfer-17.md, CONTEXT và README.
+
+### Chấm bù validation đã xong
+
+Sáu kernel repair17 COMPLETE. Monitor `$K/repair-17/monitor.py` thu, kiểm toán 110/110 báo cáo và in REPAIR17_REBUILT lúc 01:03 ngày 18/12 (`~/.codex/long-jobs/repair17-pull-1218.log`). [Đường cong FPR-17](results/fpr-17/final/epochs/validation-by-epoch.csv) có 96 tổ hợp, [audit 288 dòng](results/fpr-17/final/audit.csv). [Đường cong Node-17](results/node-17/epochs/validation-by-epoch.csv) có 48 tổ hợp, đủ ba seed. Bảng epoch 16 trùng từng byte với results/fpr-17/final ngày 17/12. `scripts/rebuild_fpr_validation.sh` giờ ghi thẳng vào results/fpr-17/final.
 
 **Test hoàn tất** `heykewtiie/apkdetect-locked-cedar-bay/1` COMPLETE 22:06, 14/14 file tại $K/xai-v2-collected/locked17-cedar-bay/v1. Job apkdetect-locked17-pull exit 0 lúc 22:13, ~/.codex/long-jobs/locked17-pull.log có LOCKED_TEST_AUDITED. Đã chạy lại scripts/report_locked_test.py vào thư mục tạm, audit.csv, paired-vs-b2.csv và frozen-rates.csv trùng từng byte. [Kết luận](results/locked-17/README.md) giữ B2, Hard Consistent hạng 10/24 PR-AUC, 2/21, 4/21, 4/21, 3/21 cho T1 ΔC, T1 κ@3, T2 ΔC, T2 κ@10. Không điều chỉnh theo test. [Tái lập](docs/MODELING_QUICKSTART.md). 62 test local qua tại $K/repair-17/pytest-final.log.
 

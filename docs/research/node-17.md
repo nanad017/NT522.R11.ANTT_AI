@@ -16,4 +16,6 @@ Train AndroZoo 10k đã khóa, 16 epoch, seed 13/42/2026, Kaggle T4 ×2, checkpo
 
 ## Kết quả validation tại epoch cuối
 
-[So sánh ba seed](../../results/fpr-17/final/leaderboard_v2.md) cho thấy κ@10 của Node Consistency là 0,2572, thấp hơn đối chứng hai lượt BCE 0,2637. T2 ΔC lần lượt là 0,4062 và 0,3948. Chưa có căn cứ quy mức tăng κ@10 so với B2 cho riêng phạt nhất quán. Xem [phân tích kết hợp với xếp hạng mẫu âm khó](fpr-17.md) và [danh sách cần chấm bù](../../results/node-17/missing-validation.csv).
+[So sánh ba seed](../../results/fpr-17/final/leaderboard_v2.md) cho thấy κ@10 của Node Consistency là 0,2572, thấp hơn đối chứng hai lượt BCE 0,2637. T2 ΔC lần lượt là 0,4062 và 0,3948. Chưa có căn cứ quy mức tăng κ@10 so với B2 cho riêng phạt nhất quán. Xem [phân tích kết hợp với xếp hạng mẫu âm khó](fpr-17.md) và [danh sách đã chấm bù](../../results/node-17/missing-validation.csv).
+
+Ngày 18/12 đã ghép 28 báo cáo trung gian từ hai kernel repair17 rồi dựng lại bằng `bash scripts/rebuild_node_validation.sh "$K"`. Kết quả gồm [48 tổ hợp model × epoch đủ ba seed](../../results/node-17/epochs/validation-by-epoch.csv) và [bảng epoch 16 của ba model](../../results/node-17/leaderboard_v2.md). Node Consistency có T1 ΔC tăng từ 0,1896 lên 0,2613 qua 16 epoch. κ@10 qua các epoch nằm trong khoảng 0,2112–0,3222, của đối chứng là 0,1581–0,2761, nên không thấy khác biệt ổn định. Kết luận tại epoch 16 không đổi.

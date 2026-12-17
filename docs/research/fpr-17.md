@@ -47,7 +47,7 @@ Sau khi đủ sáu kernel FPR-17 và hai kernel Node-17, dùng `bash scripts/reb
 
 ## Kết quả epoch 16 ngày 17/12
 
-[12 cấu hình](../../results/fpr-17/final/summary.csv), 584 APK validation, ba seed. Chạy hai lệnh trên với output results/fpr-17/final và bỏ --sqrt-only. Chưa dựng đường cong đủ epoch.
+[12 cấu hình](../../results/fpr-17/final/summary.csv), 584 APK validation, ba seed. Chạy hai lệnh trên với output results/fpr-17/final và bỏ --sqrt-only.
 
 Ưu tiên kiểm chứng gcn_fpr_hard_consistent, giữ B2 làm mốc. [ΔPR-AUC](../../results/fpr-17/final/paired-pr-auc.csv) −0,00373, cận dưới 95% −0,00908 so B2 và −0,0093 [so GCN](../../results/fpr-17/final/pr-auc-vs-gcn.csv), đạt biên −0,01. [Bốn metric XAI](../../results/fpr-17/final/paired-xai-vs-b2.csv) tăng trên cả hai nhóm phân tích. [Recall nhóm có mã](../../results/fpr-17/final/paired-rates-vs-b2.csv) tăng 3,17 điểm tại trần toàn tập 3%, CI 95% [−3,17, +9,52]. Theo seed, TP thay đổi +3/0/−1 trên 21 malware có mã, FP packed/stub đổi từ 0/1/2 thành 1/2/2 trên 10 mẫu lành. Tại trần 5% recall có mã giảm 1,59 điểm. Chưa chốt ngưỡng hoặc thay B2. Hard_single là đối chứng recall, giảm T1 κ@3 và T2 ΔC nhóm có mã.
 
@@ -56,3 +56,9 @@ Sau khi đủ sáu kernel FPR-17 và hai kernel Node-17, dùng `bash scripts/reb
 Chọn duy nhất gcn_fpr_hard_consistent epoch 16, ba seed 13/42/2026. Giữ B2 làm đối chứng chính, GCN là mốc không thua kém bổ sung. [Khóa checkpoint và ngưỡng](../../results/locked-17/lock.json) theo dự đoán validation gốc. So max-F1 chính và cả ba trần 1/3/5% đã quy định, không chọn ngưỡng theo test. Đánh giá PR-AUC biên 0,01 và bốn metric XAI trên cùng cohort, báo riêng nhóm có mã và FP từng nhóm. Dùng test lịch sử để kiểm chứng so sánh với baseline, chưa có cohort độc lập mới. Không chỉnh phương pháp theo các báo cáo trung gian chấm bù. Cost chỉ tham khảo.
 
 **Kết luận sau kiểm chứng.** [Kết quả test](../../results/locked-17/README.md) giữ B2 làm mốc. Hard Consistent cải thiện XAI nhưng không đạt biên PR-AUC so với B2 và GCN. Không dùng test để điều chỉnh lại ngưỡng hoặc chọn biến thể khác.
+
+## Đường cong validation đủ 16 epoch ngày 18/12
+
+Sáu kernel repair17 chấm bù 110 báo cáo trung gian. Cả sáu đều COMPLETE, mỗi báo cáo đạt `scripts/audit_validation_repair.py`. Lệnh `bash scripts/rebuild_fpr_validation.sh "$K"` sinh [288 dòng kiểm toán](../../results/fpr-17/final/audit.csv) và [96 tổ hợp model × epoch](../../results/fpr-17/final/epochs/validation-by-epoch.csv), đủ ba seed cho cả detection lẫn XAI. Các bảng epoch 16 trùng từng byte với bản ngày 17/12, nên kết luận ở trên không đổi.
+
+Mô tả, không dùng để chọn epoch: Hard Consistent có T1 ΔC tăng từ 0,2121 ở epoch 1 lên 0,2952 ở epoch 16. T2 ΔC cao nhất 0,4749 ở epoch 2 rồi còn 0,3694 ở epoch 16. Ba cấu hình single có T1 κ@3 giảm dần, chẳng hạn hard_single giảm từ 0,4783 xuống 0,2041. Công thức vẫn giữ checkpoint epoch 16.

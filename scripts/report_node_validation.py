@@ -55,6 +55,8 @@ def compare(roots, out, pairs=((NEW, CONTROL), (NEW, BASE), (CONTROL, BASE))):
                 raise ValueError("Unaligned XAI rows")
             reports.append(rep)
         for key in ("tier2", "tier2_intrinsic"):
+            if not all(key in r for rep in reports for r in rep["rows"]):
+                continue  # common GNNs have no intrinsic node scores
             for group, minimum in (("all", 0), ("large", 10000)):
                 subset = [dict(rows=[r for r in rep["rows"] if r["nodes"] > minimum]) for rep in reports]
                 tier, _ = summarize_tier2(subset, key=key)
