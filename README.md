@@ -18,6 +18,8 @@ Dự án đánh giá phát hiện malware Android và giải thích GNN trên An
 
 [Phương pháp và ngưỡng đã khóa](results/locked-17/lock.json). [Thiết kế, đối chứng và giới hạn](docs/research/fpr-17.md) · [Cost validation của 12 cấu hình](results/cost-17/README.md). Latency và RAM được báo riêng, không tham gia xếp hạng.
 
+[Transfer-17](docs/research/transfer-17.md) đã gửi [75 lượt validation](results/transfer-17/jobs.csv) để đánh giá năm biến thể loss trên GCN, GAT, GIN, GINE và GraphSAGE. Chưa có kết quả đã kiểm toán.
+
 ## Tải artifact dung lượng lớn
 
 GitHub không chứa dataset đã xử lý và artifact experiment. Xem liên kết Google Drive trong hai file sau.

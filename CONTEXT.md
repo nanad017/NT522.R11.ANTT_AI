@@ -16,3 +16,5 @@ Toàn bộ pilot và benchmark chạy trên Kaggle T4 ×2 (GNN) hoặc CPU (hu�
 [TPR và FPR theo năm và trạng thái FCG](results/detection-rates/README.md) dùng ngưỡng max-F1 khóa riêng từng seed trên validation. Malware là lớp dương. TPR chính là recall.
 
 [Bounded GCN](docs/research/bounded-residual-gcn.md) · [Recall-16 đã kiểm toán](docs/research/recall-16.md) · [Detection 24 mô hình](results/locked-17/DETECTION.md) · [XAI 21 GNN](results/locked-17/leaderboard_v2.md) · [Giao thức cost](docs/research/detection-latency.md) · [Hướng đã dừng](archive/research/README.md). [Cost-17](results/cost-17/README.md) đã đo chung 12 cấu hình, 24/36 lượt khớp nhãn, chỉ hai cấu hình đạt cả ba seed. Theo dõi kernel và artifact trong [CONTINUE.md](CONTINUE.md).
+
+[Transfer-17](docs/research/transfer-17.md) đã gửi [75 lượt validation](results/transfer-17/jobs.csv) để đánh giá năm biến thể loss trên GCN, GAT, GIN, GINE và GraphSAGE. Chưa có kết quả đã kiểm toán.

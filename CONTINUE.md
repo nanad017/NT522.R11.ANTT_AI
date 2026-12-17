@@ -6,11 +6,19 @@ Cập nhật 17/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda e
 
 ## Bàn giao 17/12/2026
 
+**Tạm dừng theo yêu cầu lúc 22:28 UTC+7.** Máy có thể tắt. Không hủy kernel Kaggle. Chủ dự án muốn chuyển sang phần khác khi quay lại. Không tự gửi thêm job. K=/run/media/odixe/ORICO/apkdetect/kaggle.
+
+### Transfer-17 đã gửi đủ 75 lượt
+
+[Thiết kế](docs/research/transfer-17.md) · [75 dòng exact ref, collector, seed và thứ tự GPU](results/transfer-17/jobs.csv). 36/36 notebook Kaggle private T4 ×2 v1 đã xác nhận RUNNING 22:26, 72 lượt đầu và ba lượt nối trong notebook. Cùng overlay 8caf1a86e9afbfbce48cf9ce7704554b72a735429484e0d1bbde99175765e94f, tree dirty, 16 epoch. Chưa thu kết quả. Theo yêu cầu riêng đợt này đã gửi song song bỏ thời gian chờ guard nội bộ, không sửa guard chung. Đã xác minh quyền đọc, slot, quota, biên nhận, status, registry và collector. Không chạy lại send.py.
+
+Xem $K/transfer-17/{plan.json,status.json,*.accepted,send.log,baseline.log,tests.log}. Local 63 test qua, 10 cảnh báo, đã kiểm 15 baseline validation. Khi cần thu, kiểm tra mount và exact refs, dùng pull_resumable.py như hai vòng trước với từng collector từ jobs.csv. Chạy scripts/audit_transfer.py sau khi đủ đầu vào. Mỗi model có thể nằm ở nhiều notebook. Không tạo notebook mới cho ref chưa kiểm tra. Chưa có monitor local cho Transfer-17.
+
 **20:10 UTC+7** ORICO đã gắn lại, đã sync, không ghi nhận EIO mới khi tải. Hai job apkdetect-{node,fpr}-1217c exit 0, FINAL_INVENTORY_OK ở ~/.codex/long-jobs/jobs/apkdetect-node-1217b/{node,fpr}-resume.log. Đã thu 8/8 ref v1 vào $K/xai-v2-collected/{node17,fpr17}-<model>/v1, kiểm toán đủ 24 lượt, 408 checkpoint, 24 XAI cuối và đối chiếu hash 250 XAI trung gian. Hai single COMPLETE, sáu kernel khác CANCEL_ACKNOWLEDGED. Cần chấm bù 110 XAI validation theo results/{node,fpr}-17/missing-validation.csv trước khi dựng bảng đủ epoch. Không chạy lại monitor cũ.
 
-### Chấm bù validation trên Kaggle
+### Chấm bù validation trên Kaggle · monitor local đã dừng
 
-K=/run/media/odixe/ORICO/apkdetect/kaggle. Lúc 20:32 UTC+7 sáu kernel chấm bù đã nhận trạng thái RUNNING, job apkdetect-repair17-submit. Job apkdetect-repair17-pull theo dõi ~/.codex/long-jobs/repair17-pull.log, thu vào $K/xai-v2-collected, kiểm toán 110 báo cáo theo scripts/audit_validation_repair.py và dựng hai bảng validation. Kiểm tra REPAIR17_REBUILT và $K/repair-17/{node,fpr}.rebuild.log. Không ghi đè output gốc. Đã thu và kiểm toán 13 báo cáo node_control lúc kiểm tra 22:15, còn năm kernel chờ thu.
+K=/run/media/odixe/ORICO/apkdetect/kaggle. Lúc 20:32 UTC+7 sáu kernel chấm bù đã nhận trạng thái RUNNING, job apkdetect-repair17-submit. Log job apkdetect-repair17-pull ở ~/.codex/long-jobs/repair17-pull.log, thu vào $K/xai-v2-collected, kiểm toán 110 báo cáo theo scripts/audit_validation_repair.py và dựng hai bảng validation. Kiểm tra REPAIR17_REBUILT và $K/repair-17/{node,fpr}.rebuild.log. Không ghi đè output gốc. Đã dừng monitor local lúc 22:27:44 sau khi ghi và kiểm toán 47/110 báo cáo gồm node_control 13, node_consistency 15, hard_consistent 19. Còn hard_double 23, random_consistent 21, random_double 19. Chưa dựng lại bảng đường cong. Khi nối thu, kiểm tra marker rồi chạy lại $K/repair-17/monitor.py trong Conda apk từ gốc repo với log mới trên ổ trong. Script bỏ qua tải lại khi có marker và không push.
 
 | Collector | Exact ref |
 |---|---|
@@ -35,7 +43,7 @@ dinhan25/apkdetect-cost-olive-hill/1 COMPLETE, thu 39 file tại $K/xai-v2-colle
 
 Đã dựng results/fpr-17/final bằng report_fpr_ablation.py và report_balanced_validation.py, VALIDATION_PANEL 12 23, epoch 16 đủ ba seed. Xem docs/research/fpr-17.md. Đã kiểm chứng hard_consistent, giữ B2 làm mốc. Chưa chốt trần FPR. Tách bảng cuối khỏi việc phục hồi 110 báo cáo trung gian.
 
-Đã kiểm lại 1.652 file theo danh sách Kaggle, 18 lượt đạt audit, CRC 288 training_state.pt đạt, hash 188 XAI trung gian khớp. Xem ~/.codex/long-jobs/jobs/apkdetect-fpr-1217c/{recheck,verify}.log. Thiếu 82 XAI trung gian (hard_consistent 19, random_consistent 21, hard_double 23, random_double 19).
+Đã kiểm lại 1.652 file theo danh sách Kaggle, 18 lượt đạt audit, CRC 288 training_state.pt đạt, hash 188 XAI trung gian khớp. Xem ~/.codex/long-jobs/jobs/apkdetect-fpr-1217c/{recheck,verify}.log. Kernel gốc thiếu 82 XAI trung gian (hard_consistent 19, random_consistent 21, hard_double 23, random_double 19).
 
 Chủ dự án yêu cầu cân bằng detection và explainability, đồng thời cải thiện recall tại FPR tương đương. Hard Consistent đã được kiểm chứng. [Ma trận và tiêu chí](docs/research/fpr-17.md) · [Kết quả sqrt validation](results/fpr-17/sqrt/summary.csv). Xem bài học 42 trước khi so XAI theo nhóm. Dùng toàn bộ validation và riêng APK có mã. Chỉ mở test cho ứng viên đã khóa, tách khỏi kernel gốc.
 
@@ -63,7 +71,7 @@ Dự kiến riêng FPR-17 có 18 lượt, 306 checkpoint, 288 báo cáo validati
 | node17-gcn_node_control | `catbaochau/apkdetect-node17-gcn-node-control/1` |
 | node17-gcn_node_consistency | `chuchimnon/apkdetect-node17-gcn-node-consistency/1` |
 
-Đã kiểm lại 550 file theo danh sách Kaggle, CRC 96 training_state.pt đạt, 28 mục thiếu trùng CSV. Đủ 102 checkpoint, 68/96 XAI validation, 8.952 dự đoán mỗi seed. Thiếu 28 XAI trung gian. Sau khi ghép báo cáo chấm bù, dùng scripts/rebuild_node_validation.sh. Không chọn theo test.
+Đã kiểm lại 550 file theo danh sách Kaggle, CRC 96 training_state.pt đạt, 28 mục thiếu trùng CSV. Đủ 102 checkpoint, 68/96 XAI validation, 8.952 dự đoán mỗi seed. Đã thu đủ 28 XAI trung gian từ hai kernel chấm bù. Sau khi ghép báo cáo chấm bù, dùng scripts/rebuild_node_validation.sh. Không chọn theo test.
 
 Đã chạy scripts/report_node_stability.py với $C/bounded-gcn_res64_s02/v1/apkdetect và $K/../ml-fcg-by-split. Kết quả results/node-17. Kiểm tra local 58 test qua, 9 cảnh báo ($N/tests-budget.log). Đã so sánh ngưỡng của 16 biến thể và đối chiếu logit với xác suất tại results/detection-rates/{research-budget,logit-budget}.csv. Bài học 38–41.
 

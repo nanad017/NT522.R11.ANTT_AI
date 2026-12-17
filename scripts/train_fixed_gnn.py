@@ -90,7 +90,11 @@ def worker(args: argparse.Namespace) -> None:
     cfg["device"] = args.device
     torch.set_num_threads(int(cfg.get("torch_num_threads", 2)))
     hooks = ConceptHooks(method).hooks() if method is not None else {}
-    if kind in {"gsat_gine", "gsat_gine_sc", "dual_channel_gine"}:
+    if kind.startswith("transfer_"):
+        from android_models.training.transfer_fixed import transfer_hooks
+
+        hooks = transfer_hooks(kind, cfg)
+    elif kind in {"gsat_gine", "gsat_gine_sc", "dual_channel_gine"}:
         from android_models.training.gsat_fixed import gsat_hooks
 
         hooks = gsat_hooks(int(cfg["epochs"]), self_consistency=(kind == "gsat_gine_sc"),

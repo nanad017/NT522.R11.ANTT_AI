@@ -71,7 +71,7 @@ def main() -> None:
     owner, slug = args.id.split("/")
     if re.sub(r"[^a-z0-9]+", "-", args.title.lower()).strip("-") != slug:
         raise SystemExit("title does not produce the slug (LESSON_OP: ghost refs)")
-    if any(j.startswith(("gcn_s02_", "gcn_s035_", "gcn_fpr_")) for j in args.jobs) and not args.epoch_source and not args.recall_groups:
+    if any(j.startswith(("gcn_s02_", "gcn_s035_", "gcn_fpr_", "transfer_")) for j in args.jobs) and not args.epoch_source and not args.recall_groups:
         parser.error("Recall training needs --recall-groups from build_recall_groups.py")
     b64, sha = _overlay(args.recall_groups)
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()

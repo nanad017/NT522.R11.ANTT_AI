@@ -239,3 +239,35 @@ def test_bounded_residual_cap():
     b_nodes, r_nodes, bias = model.decompose(x, edges)
     torch.testing.assert_close(b_nodes.sum() + r_nodes.sum() + bias, (base + residual)[0])
     torch.testing.assert_close(r_nodes.sum(), residual[0])
+
+
+def test_transfer_matrix(tmp_path, monkeypatch):
+    from android_models.training import recall_fixed
+    from android_models.training.transfer_fixed import VARIANTS, method_config, transfer_hooks
+
+    rows = _rows(tmp_path / "data")
+    build_cache(rows, tmp_path / "cache", workers=1)
+    monkeypatch.setattr(recall_fixed, "__file__", str(tmp_path / "recall_fixed.py"))
+    (tmp_path / "recall_groups.json").write_text(json.dumps(
+        {r["apk_sha256"]: 2 * r["label"] for r in rows if r["split"] == "train"}
+    ))
+    assert len(VARIANTS) == 25
+    torch.set_num_threads(2)
+    for kind, (backbone, _) in VARIANTS.items():
+        cfg = {"epochs": 2, "device": "cpu", "hidden_dim": 8}
+        out = tmp_path / kind
+        hooks = transfer_hooks(kind, cfg)
+        train_fixed_epoch_gnn(tmp_path / "cache", kind, out, cfg, 13, **hooks)
+        hist = json.loads((out / "history.json").read_text())
+        method = method_config(kind)
+        if method["rank_weight"]:
+            assert hist[0]["rank_pairs"] == 0 and hist[1]["rank_pairs"] == 1
+        if method["node_weight"]:
+            assert hist[0]["train_extra_loss"] > 0
+        frame = pd.read_parquet(out / "metrics/predictions.parquet")
+        assert set(frame.split) == {"train", "validation"}
+        for folder in ("epochs/epoch_00", "epochs/epoch_01", ""):
+            net, meta = load_trained_gnn(out / "checkpoints" / folder)
+            assert net.kind == backbone and meta["method"] == method
+            assert meta["edge_use"] == (backbone == "gine")
+            assert not hasattr(net, "residual_nodes")
