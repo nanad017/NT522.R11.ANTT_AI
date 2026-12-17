@@ -1,13 +1,13 @@
 # Vòng 3 — Bounded Residual Concept GCN
 
-Ngày 15/12/2026. Mục tiêu giữ nguyên: đạt đồng thời **top 3 PR-AUC** (non-inferior với GCN `0,8434`, δ = `0,01`), **top 3 riêng từng metric chính XAI v2** (`T1 ΔC`, `T2 ΔC`, `T1 κ@3`, `T2 κ@10`) và **top 3–4 chi phí suy luận** (p95 latency, peak RSS trên CPU batch 1).
+Ngày 15/12/2026. Mục tiêu ban đầu: đạt đồng thời **top 3 PR-AUC** (non-inferior với GCN `0,8434`, δ = `0,01`), **top 3 riêng từng metric chính XAI v2** (`T1 ΔC`, `T2 ΔC`, `T1 κ@3`, `T2 κ@10`) và **top 3–4 chi phí suy luận** (p95 latency, peak RSS trên CPU batch 1).
 
 ## Cơ sở thực nghiệm từ vòng 2
 
-Trên 8/9 cấu hình vòng 2 đủ 3 seed ([Detection](../../results/residual-16/DETECTION.md) · [XAI v2](../../results/residual-16/leaderboard_v2.md) · [Diagnostics](../../results/residual-16/diagnostics-per-seed.csv)):
+Tại thời điểm thiết kế, 8/9 cấu hình vòng 2 đủ 3 seed. Hiện đã đủ 9/9 ([Detection](../../results/residual-16/DETECTION.md) · [XAI v2](../../results/residual-16/leaderboard_v2.md) · [Diagnostics](../../results/residual-16/diagnostics-per-seed.csv)):
 
 - **Nhánh concept residual giải quyết bài toán XAI**: `gcn_res64` đứng #1 `T1 ΔC` (`0,4858`), #1 `T2 ΔC` (`0,8381` Grad×Input / `0,8617` intrinsic), #2 `T1 κ@3` (`0,7180`), #2 `T2 κ@10` (`0,3293` Grad×Input / `0,5829` intrinsic) và `Sec-Enrich@10%` đạt `3,52–4,07×`.
-- **Nguyên nhân tụt detection**: nhánh concept residual không giới hạn (scale `1,0`) chiếm **87–97% độ lớn logit** (`residual_abs_share`: `0,9698` ở `gcn_res64`, `0,9434` ở `gcn_both64`, `0,8718` ở `gcn_res48`), lấn át biểu diễn mean/max + MLP của backbone GCN và kéo PR-AUC từ `0,8434` xuống `0,7878–0,8115`.
+- **Giả thuyết về giảm detection**: nhánh concept residual không giới hạn (scale `1,0`) chiếm **87–97% độ lớn logit** (`residual_abs_share`: `0,9698` ở `gcn_res64`, `0,9434` ở `gcn_both64`, `0,8718` ở `gcn_res48`), lấn át biểu diễn mean/max + MLP của backbone GCN và kéo PR-AUC từ `0,8434` xuống `0,7878–0,8115`.
 - **Ranking loss theo sampler mặc định ít kích hoạt**: trên toàn bộ 8.368 APK train, chỉ **2,22% batch** (2.275 cặp / 16 epoch) có cặp malware–benign cùng nhóm kích thước. Vòng 3 tách bỏ ranking loss để cô lập hoàn toàn bài toán cân bằng tỷ trọng nhánh concept residual.
 
 ## Thiết kế đã khóa (6 cấu hình, 18 lượt × 16 epoch)
@@ -32,7 +32,7 @@ Hai cơ chế điều tiết nhánh residual (`src/android_models/models/residua
 
 - So sánh trực tiếp từng cấu hình với `gcn` (đối chứng detection), `gcn_res64` (đối chứng residual không giới hạn) và toàn bộ 10 baseline cố định (7 GNN cho XAI).
 - Theo dõi `residual_abs_share` (kỳ vọng vùng cân bằng ~15–55%), `max_logit_error <= 1e-4`, PR-AUC toàn test + tầng `packed_stub`/`code` + theo năm, và cả 4 metric XAI chính (Grad×Input chuẩn và intrinsic báo riêng).
-- Ứng viên vào top 3 detection & XAI sẽ đo tiếp chi phí CPU batch 1 cùng `gcn`/`gat`.
+- Cập nhật 17/12, đo CPU batch 1 để tham khảo trên 12 cấu hình, tạm bỏ yêu cầu thứ hạng chi phí.
 
 ## Kết quả 15/12 và đề xuất vòng tiếp theo
 
@@ -56,9 +56,6 @@ B3 đạt T1 ΔC 0,1292, T2 ΔC 0,4847, T1 κ@3 0,3741 và T2 κ@10 0,1733. Hạ
 
 Trên 661 APK có mã, B3 đạt PR-AUC 0,5314 so với B2 0,5339. Trên 242 APK packed/stub, B3 đạt 0,9598 so với B2 0,9781. Giữ B2 làm đối chứng detection và B3 làm đối chứng XAI cho các thử nghiệm tăng TPR. [Kiểm toán chấm bù](../../results/bounded-16/rescore-audit.csv) · [Validation theo epoch](../../results/bounded-16/epochs/validation-by-epoch.csv).
 
-### Thử nghiệm đề xuất, chưa chạy
+### Tiếp nối ngày 17/12
 
-1. Cố định B2, giữ nguyên backbone, α, 16 epoch, split và seed. Trước hết đo độ ổn định top node theo kích thước đồ thị và số node đồng điểm trên validation. Kiểm tra liệu nhiều node có cùng đặc trưng có làm thứ hạng biến động giữa seed.
-2. Thử một biến thể dùng hai lần dropout trên cùng FCG train, thêm phạt sai khác giữa hai phân bố đóng góp node nội tại đã chuẩn hóa. Giữ nguyên định danh node giữa hai lần. Đối chứng gồm B2 gốc và B2 chạy hai lần với cùng ngân sách nhưng chỉ dùng BCE. Đây là giả thuyết nội bộ. Ổn định giữa lần dropout có thể không chuyển thành ổn định giữa seed.
-3. Khóa trước hệ số loss bằng train, kiểm tra phân bố đóng góp không trở thành đều và chấm Grad×Input riêng với intrinsic. Loại phương án nếu κ tăng nhưng ΔC giảm trên validation. Báo cả T1 và T2, đặc biệt khoảng cách T1 ΔC đến baseline thứ ba (0,0886) và T2 ΔC đến 0,4435.
-4. Đánh giá đủ ba seed trên Kaggle T4 ×2. Không điều chỉnh ngưỡng bằng test. Báo PR-AUC, CI theo APK, TPR tại trần FPR 1/3/5% và kết quả từng tầng. Các so sánh tiếp theo trên test đã xem có tính thăm dò. Cần cohort độc lập trước khi khẳng định khả năng khái quát.
+[Recall-16](recall-16.md) đã hoàn tất. [Thí nghiệm nhất quán node](node-17.md) đã gửi hai kernel validation. [Các lựa chọn tiếp theo](directions.md) ưu tiên cải thiện xếp hạng ở FPR thấp.

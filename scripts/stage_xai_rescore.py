@@ -47,7 +47,7 @@ def _code_overlay(notebook: Path) -> tuple[str, str]:
     cells = json.loads(notebook.read_text())["cells"]
     for cell in cells:
         src = "".join(cell["source"])
-        found = re.search(r"b64decode\('([^']+)'\)", src)
+        found = re.search(r"""b64decode\(['"]([A-Za-z0-9+/=]+)['"]\)""", src)
         if found:
             sha = hashlib.sha256(base64.b64decode(found.group(1))).hexdigest()
             return found.group(1), sha

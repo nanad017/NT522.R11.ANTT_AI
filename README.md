@@ -1,26 +1,22 @@
 # Android Malware Detection on a Temporal Dataset
 
-Repository phục vụ báo cáo thí nghiệm phát hiện malware Android. Mã nguồn,
-cấu hình, dataset đã trích xuất và kết quả được tổ chức lại từ dự án gốc bằng
-**bản sao**; các thư mục nguồn cũ không bị sửa hoặc xóa.
+Dự án đánh giá phát hiện malware Android và giải thích GNN trên AndroZoo 10k theo thời gian. [Bối cảnh](CONTEXT.md) · [Hướng nghiên cứu](docs/research/directions.md) · [Bàn giao](CONTINUE.md).
 
 ## Phạm vi hiện có
 
-- Đã hoàn thành 3 seed (`13`, `42`, `2026`) cho Linear SVM, Random Forest,
-  XGBoost, GCN, GAT và GIN.
-- Dataset usable gồm 9.855 APK theo thời gian: train 8.368 (2019–2021),
-  validation 584 (2022), test 903 (2023–2026).
-- Không chứa APK gốc. `data/raw/` chỉ lưu manifest, chỉ mục archive và checksum
-  để tái tạo đúng cohort.
-- Anakin, GRED và SigDroid chưa có run hoàn chỉnh; trạng thái được ghi rõ trong
-  thư mục experiment tương ứng.
-- Explainability chưa được triển khai. Các thư mục dưới `src/explainers/` và
-  `explanations/` được cố ý để rỗng.
+- [Detection](results/recall-16/DETECTION.md) có 23 mô hình và [XAI v2](results/recall-16/leaderboard_v2.md) có 20 GNN, mỗi mô hình ba seed 13, 42 và 2026. ML truyền thống chỉ là baseline detection.
+- 9.855 APK hợp lệ gồm 8.368 train (2019–2021), 584 validation (2022) và 903 test (2023–2026). Giữ nguyên split theo SHA-256.
+- B2 là đối chứng hiện tại. [Node-17](docs/research/node-17.md) được đánh giá riêng trên validation.
+
+## Kết quả validation và kiểm chứng
+
+Đã so [12 cấu hình ở epoch 16](results/fpr-17/final/leaderboard_v2.md) trên 584 APK validation. Hard Consistent kết hợp GCN có nhánh concept giới hạn, xếp hạng mẫu âm khó và nhất quán node. PR-AUC đạt 0,9774 so với 0,9811 của B2, trong biên không thua kém 0,01. [Bốn chỉ số XAI](results/fpr-17/final/paired-xai-vs-b2.csv) tăng trên toàn tập và nhóm có mã. Tại FPR toàn tập 3%, recall trên 21 malware có mã tăng từ 14,29% lên 17,46%. CI 95% cho chênh lệch là [−3,17, +9,52] điểm phần trăm, chưa đủ để kết luận recall tăng.
+
+Đã [khóa phương pháp và ngưỡng](results/locked-17/lock.json) cho lượt kiểm chứng test. [Thiết kế, đối chứng và giới hạn](docs/research/fpr-17.md) · [Cost validation](docs/research/detection-latency.md). Latency và RAM được báo riêng, không tham gia xếp hạng.
 
 ## Tải artifact dung lượng lớn
 
-GitHub không chứa dataset đã xử lý và artifact experiment. Điền link Google
-Drive rồi tải theo hai file sau:
+GitHub không chứa dataset đã xử lý và artifact experiment. Xem liên kết Google Drive trong hai file sau.
 
 - `data/processed/DRIVE_LINK.md`: feature, graph và metadata processed.
 - `experiments/DRIVE_LINK.md`: checkpoint, log, metric, prediction và figure.
@@ -40,7 +36,7 @@ src/android_models/      implementation train/evaluate dùng thực tế
 src/android_pipeline/    pipeline trích xuất APK
 src/engine/              train/validation/test/checkpoint
 src/utils/               metric, seed, registry và quality
-src/explainers/           khung rỗng theo yêu cầu
+src/android_models/xai/  chấm XAI v2 trên GNN
 scripts/                  entry point thực thi
 experiments/              checkpoint, log, metric, figure theo model/seed
 results/                  bảng tổng hợp và so sánh
@@ -48,37 +44,9 @@ tests/                    kiểm thử
 docs/                     giao thức và tài liệu thiết kế
 ```
 
-## Cài đặt và kiểm tra
+## Kiểm tra và tái lập
 
-Yêu cầu Python 3.12. Khuyến nghị dùng `uv`:
-
-```bash
-uv sync --extra classical --extra gnn --extra anakin --extra dev
-uv run python scripts/verify_dataset.py
-uv run pytest
-```
-
-Kiểm tra toàn bộ 88.695 checksum artifact (tốn thời gian hơn):
-
-```bash
-uv run python scripts/verify_dataset.py --full-checksum
-```
-
-## Train và đánh giá
-
-Ví dụ chạy lại model classical và GNN:
-
-```bash
-uv run python scripts/train.py train-classical \
-  --config configs/models/full_ml_fcg.yaml --model linear_svm --seed 13
-
-uv run python scripts/train.py train-common-gnn \
-  --config configs/models/full_ml_fcg.yaml --kind gcn --view fcg --seed 13
-```
-
-Mỗi experiment giữ checkpoint, log, metric, figure và thư mục explanations.
-Xem `results/DETECTION.md` (detection ML + GNN) và `results/xai-gnn/leaderboard_v2.md` (giải thích GNN) để đọc kết quả và `docs/EVALUATION_PROTOCOL.md` để biết
-quy tắc chống leakage.
+Xem [hướng dẫn mô hình](docs/MODELING_QUICKSTART.md) và [giao thức](docs/EVALUATION_PROTOCOL.md). Chạy kiểm tra nhẹ trong Conda apk. Huấn luyện và benchmark GNN trên Kaggle private T4 ×2. Xem [lịch sử nghiên cứu](archive/research/README.md) để tra cứu cấu hình đã dừng.
 
 ## Dataset gốc
 

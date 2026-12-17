@@ -1,4 +1,4 @@
-"""Verify recovered B3 explanations against the original training run and saved weights."""
+"""Verify recovered B3 or recall explanations against the original training run and saved weights."""
 
 import argparse
 import hashlib
@@ -13,16 +13,16 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def audit(original, extra, seed, epoch):
-    model = "gcn_res64_s035"
-    test = epoch == 16
+def audit(original, extra, seed, epoch, model="gcn_res64_s035", *, final_test=False):
+    final = epoch == 16
+    test = final and (final_test or model == "gcn_res64_s035")
     split = "test" if test else "validation"
     run = original / model / f"seed_{seed}"
-    folder = extra / "xai_v2" if test else extra / f"epoch_{epoch:02d}" / model / f"seed_{seed}"
+    folder = extra / "xai_v2" if final else extra / f"epoch_{epoch:02d}" / model / f"seed_{seed}"
     checkpoint = run / "checkpoints"
-    if not test:
+    if not final:
         checkpoint = checkpoint / "epochs" / f"epoch_{epoch - 1:02d}"
-    predictions = (run if test else folder) / "metrics/predictions.parquet"
+    predictions = (run if final else folder) / "metrics/predictions.parquet"
     path = folder / f"{model}-{seed}-{split}-v2.json"
     report = json.loads(path.read_text())
     if (report["model"], report["seed"], report["split"]) != (model, seed, split):
@@ -71,15 +71,41 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("collected", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--recall", action="store_true")
     args = parser.parse_args()
     extra = args.collected / "bounded-rescore/v1/apkdetect"
     original = args.collected / "bounded-gcn_res64_s035/v1/apkdetect"
+    model = "gcn_res64_s035"
+    if args.recall:
+        model = "gcn_s035_sqrt_memory"
+        original = args.collected / f"recall-{model}/v1/apkdetect"
+        extra = args.collected / "recall-repair/v1/apkdetect"
     if (extra / "training-provenance.json").read_bytes() != (
         original / "provenance.json"
     ).read_bytes():
         raise ValueError("Training provenance mismatch")
-    jobs = [(13, 16)] + [(s, e) for s in (13, 42, 2026) for e in range(1, 16)]
-    pd.DataFrame([audit(original, extra, s, e) for s, e in jobs]).to_csv(args.output, index=False)
+    jobs = [(2026 if args.recall else 13, 16)] + [(s, e) for s in (13, 42, 2026) for e in range(1, 16)]
+    verified = []
+    errors = []
+    for seed, epoch in jobs:
+        try:
+            folder = extra
+            if args.recall and seed == 2026 and epoch in (13, 15, 16):
+                folder = args.collected / "recall-replay/v1/apkdetect"
+                marker = json.loads((folder.parent / ".collected.json").read_text())
+                if marker["ref"] != "buidinh0303/apkdetect-recall-river-pine/1":
+                    raise ValueError("Wrong replay version")
+                if digest(folder / "training-provenance.json") != digest(original / "provenance.json"):
+                    raise ValueError("Replay training provenance mismatch")
+            verified.append(audit(original, folder, seed, epoch, model))
+        except (OSError, ValueError, KeyError) as exc:
+            errors.append(f"{model} seed {seed} epoch {epoch}: {exc}")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    if errors:
+        partial = args.output.with_suffix(".partial.csv")
+        pd.DataFrame(verified).to_csv(partial, index=False)
+        raise ValueError(f"Verified {len(verified)}/{len(jobs)} reports. See {partial}\n" + "\n".join(errors))
+    pd.DataFrame(verified).to_csv(args.output, index=False)
 
 
 if __name__ == "__main__":

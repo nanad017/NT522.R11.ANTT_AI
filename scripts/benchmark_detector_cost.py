@@ -47,13 +47,13 @@ def prepare_matrix(args, cohort) -> None:
         sparse.save_npz(matrix / f"{row['apk_sha256']}.npz", vector, compressed=False)
 
 
-def test_cohort(args):
+def cost_cohort(args):
     from android_models.catalog import load_catalog
 
     rows = load_catalog(args.data / "metadata/catalog.parquet", artifact_root=args.data)
-    rows = sorted((r for r in rows if r["split"] == "test"), key=lambda r: r["apk_sha256"])
-    if args.limit is None and len(rows) != 903:
-        raise ValueError("Expected the 903-APK locked test cohort")
+    rows = sorted((r for r in rows if r["split"] == args.split), key=lambda r: r["apk_sha256"])
+    if len(rows) != (584 if args.split == "validation" else 903):
+        raise ValueError("Unexpected cohort size for requested split")
     return rows
 
 
@@ -65,12 +65,12 @@ def worker(args) -> None:
     from android_models.registry import write_json_atomic
 
     reference = pq.read_table(args.run / "metrics/predictions.parquet",
-                              filters=[("split", "=", "test")]).to_pandas().sort_values("apk_sha256")
-    rows = test_cohort(args)
+                              filters=[("split", "=", args.split)]).to_pandas().sort_values("apk_sha256")
+    rows = cost_cohort(args)
     if list(reference[["apk_sha256", "label", "year"]].itertuples(index=False, name=None)) != [
         (r["apk_sha256"], r["label"], r["year"]) for r in rows
     ]:
-        raise ValueError("Test cohort does not match saved predictions")
+        raise ValueError("Requested cohort does not match saved predictions")
     threshold, = reference.threshold.unique()
     reference = reference.set_index("apk_sha256")
     known_score = "score" if "score" in reference and reference.score.notna().all() else "probability"
@@ -148,7 +148,7 @@ def worker(args) -> None:
     peak = max(reports, key=lambda row: row["peak_rss_mib"])
     cpu_model = next(line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
                      if line.startswith("model name"))
-    summary = {"model": args.model, "seed": args.seed, "apks": len(reports),
+    summary = {"split": args.split, "model": args.model, "seed": args.seed, "apks": len(reports),
                "latency_ms_p95": float(np.percentile([r["latency_ms"] for r in reports], 95)),
                "peak_rss_mib": peak["peak_rss_mib"], "peak_rss_apk": peak["apk_sha256"],
                "cpu_model": cpu_model, "threads": THREADS, "platform": platform.platform(),
@@ -167,6 +167,7 @@ def main() -> None:
     p.add_argument("--seed", type=int)
     p.add_argument("--limit", type=int, help="Smoke only. Still checks full cohort alignment.")
     p.add_argument("--feature-hash")
+    p.add_argument("--split", choices=("validation", "test"), default="test")
     args = p.parse_args()
     if args.limit is not None and args.limit < 1:
         p.error("--limit must be positive")
@@ -180,11 +181,11 @@ def main() -> None:
     if any(run["model"] in ML for run in runs):
         if not args.feature_hash:
             p.error("--feature-hash is required when measuring ML")
-        prepare_matrix(args, test_cohort(args)[: args.limit])
+        prepare_matrix(args, cost_cohort(args)[: args.limit])
     env = dict(os.environ, OMP_NUM_THREADS=str(THREADS), OPENBLAS_NUM_THREADS=str(THREADS),
                MKL_NUM_THREADS=str(THREADS), NUMEXPR_NUM_THREADS=str(THREADS))
     for run in runs:
-        cmd = [sys.executable, __file__, "--data", str(args.data), "--output", str(args.output),
+        cmd = [sys.executable, __file__, "--split", args.split, "--data", str(args.data), "--output", str(args.output),
                "--run", run["path"], "--model", run["model"], "--seed", str(run["seed"])]
         if args.limit is not None:
             cmd += ["--limit", str(args.limit)]

@@ -1,51 +1,35 @@
-# Android detector modeling quickstart
+# Thực nghiệm GNN và XAI v2
 
-The modeling namespace consumes extraction artifacts read-only. All fitted state,
-checkpoints, predictions, and reports are written below `model-artifacts/`.
+Đọc [giao thức](EVALUATION_PROTOCOL.md), [bàn giao](../CONTINUE.md) và [lựa chọn nghiên cứu](research/directions.md). Bộ AndroZoo 10k đã khóa có 9.855 APK hợp lệ. Hướng dẫn preflight và pilot của giai đoạn đầu nằm trong [archive](../archive/docs/MODELING_QUICKSTART.md).
 
-## Current gate
+## Kiểm tra local
 
-Do not run or report a full-cohort benchmark until `preflight` reports complete
-coverage and the D0-D3 gates are accepted. The current local artifacts are suitable
-for contract tests and mini-pilots only.
-
-## Foundation and classical models
+Từ thư mục gốc trên máy nghiên cứu, dùng Conda apk. Cần ORICO đã mount để kiểm tra hiện vật Kaggle. Marker của kernel đang chạy có thể chưa xuất hiện, đối chiếu với bàn giao trước khi kết luận thất lạc.
 
 ```bash
-uv sync --extra classical --extra gnn --extra dev
-uv run android-models preflight --config configs/models/data.yaml --output model-artifacts/preflight
-uv run android-models build-catalog --config configs/models/data.yaml
-uv run android-models audit-leakage --config configs/models/data.yaml
-uv run android-models fit-classical-features --config configs/models/classical.yaml
-uv run android-models transform-classical-features --config configs/models/classical.yaml
-uv run android-models train-classical --config configs/models/classical.yaml --model linear_svm --seed 13
-uv run android-models train-classical --config configs/models/classical.yaml --model random_forest --seed 13
-uv run android-models train-classical --config configs/models/classical.yaml --model xgboost --seed 13
+conda activate apk
+python -m pytest -o addopts='' -q
+K=/run/media/odixe/ORICO/apkdetect/kaggle
+PYTHONPATH=src python scripts/audit_fixed_artifacts.py "$K"
 ```
 
-Repeat benchmark runs for seeds `13`, `42`, and `2026`; never select only the best seed.
-The commands fail when train/validation do not both contain both labels.
+## Huấn luyện và đánh giá
 
-## Common graph models
+Dùng [cấu hình cố định](../configs/models/fixed_epoch.yaml), 16 epoch, ba seed 13, 42 và 2026. Dựng notebook bằng [stage_fixed_epoch_kernel.py](../scripts/stage_fixed_epoch_kernel.py). Dùng [guard Kaggle](../.agents/skills/apkdetect-kaggle-push/SKILL.md) để gửi private T4 ×2. Lưu trọng số, cấu hình và metadata kiến trúc từng epoch và cuối. Khóa ngưỡng max-F1 trên validation. [Node-17](research/node-17.md) chỉ dự đoán train và validation. Không dùng test để chọn cấu hình.
+
+Thu theo [exact ref và collector](../.agents/skills/apkdetect-resume/SKILL.md). Sau kiểm toán, dùng `bash scripts/rebuild_bounded.sh "$K" --recall` cho [Recall-16](research/recall-16.md). Chỉ chạy `bash scripts/rebuild_node_validation.sh "$K"` khi có cả hai kernel node và đủ seed. Báo cáo validation tách khỏi test.
+
+## Tái lập vòng 17
+
+Dùng K ở trên. Để tái lập bảng epoch cuối từ tám kernel gốc cùng các đối chứng, chạy hai lệnh đầu. Hai lệnh tiếp cần đủ sáu nguồn chấm bù. Lệnh cuối cần output test khớp lock.json. Các lệnh chỉ đọc artifact và ghi bảng local.
 
 ```bash
-uv run android-models train-common-gnn --config configs/models/common_gnn.yaml --model gcn --view fcg --seed 13
-uv run android-models train-common-gnn --config configs/models/common_gnn.yaml --model gat --view fcg --seed 13
-uv run android-models train-common-gnn --config configs/models/common_gnn.yaml --model gin --view fcg --seed 13
-uv run android-models train-common-gnn --config configs/models/common_gnn.yaml --model gcn --view ccg --seed 13
+export PYTHONPATH="$PWD/src:$PWD/scripts"
+python scripts/report_fpr_ablation.py "$K" --output results/fpr-17/final
+python scripts/report_balanced_validation.py "$K" results/fpr-17/final
+bash scripts/rebuild_node_validation.sh "$K"
+bash scripts/rebuild_fpr_validation.sh "$K"
+bash scripts/rebuild_bounded.sh "$K" --recall --locked-test
 ```
 
-`gcn`, `gat`, and `gin` are representation-controlled and ignore `edge_attr`.
-Use the separately named `gine` experiment when edge semantics are enabled.
-
-## Evaluation, explanation, resume, and status
-
-```bash
-uv run android-models evaluate --config configs/models/data.yaml --predictions MODEL_RUN/predictions.parquet --output MODEL_RUN/evaluation
-uv run android-models explain --config configs/models/xai.yaml --model-dir MODEL_RUN --apk-sha256 SHA --view fcg --algorithm gnnexplainer
-uv run android-models status --config configs/models/data.yaml
-```
-
-Pass `--resume` only with the identical resolved configuration. A config hash mismatch
-is rejected. GRED, SIGDroid, and ANAKIN are fidelity-gated and are implemented after
-the common baselines per the requested delivery order.
+[Script chấm bù](../scripts/stage_validation_repair.py) dùng danh sách thiếu của kernel gốc. [Script kiểm chứng](../scripts/stage_locked_test.py) dùng đúng mã huấn luyện và checkpoint gốc. Chỉ stage ở thư mục mới. Không gửi lại kernel đã có biên nhận.

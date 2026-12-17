@@ -239,7 +239,11 @@ def train_fixed_epoch_gnn(
     for epoch in range(start_epoch, epochs):
         model.train()
         t0 = time.perf_counter()
+        if hasattr(extra_loss, "start_epoch"):
+            extra_loss.start_epoch(history, device)
         order = list(train.batches(max_nodes, max_edges, True, seed * 1000 + epoch))
+        if hasattr(extra_loss, "prepare_pairs"):
+            extra_loss.prepare_pairs(model, device, cfg, seed, epoch, len(order))
         tot_loss = tot_extra = 0.0
         graphs = nodes = 0
         wait = 0.0

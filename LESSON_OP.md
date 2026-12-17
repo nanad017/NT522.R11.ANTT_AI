@@ -45,3 +45,19 @@ Mỗi mục gồm quy tắc, bằng chứng và ngày ghi. Đọc trước khi p
 17. **Chấm bù đúng checkpoint nếu train đã xong** (15/12). Với s035/1, ba seed có đủ trọng số. Gói private cho chấm lại gồm cấu hình, trọng số, predictions và provenance. Giữ optimizer trên ORICO. Tách collector bounded-rescore khỏi kernel gốc để không đếm trùng. Cost v2 có 34 báo cáo, v3 chỉ chạy 11 lượt thiếu. Không gộp để xếp hạng khi khác phần cứng, môi trường hoặc chưa qua parity.
 18. **Dùng cùng độ chính xác số khi chuyển logit thành xác suất** (15/12). [34 báo cáo cost v2](results/evidence-16/cost-v2-audit.csv) có 19/30.702 quyết định khác trên 7 lượt. Cả 19 cách ngưỡng ≤ 3,85×10⁻⁸, đều tái hiện được bằng sigmoid float32 trên đúng logit lưu. Chỉ 1 sai số xác suất vượt 1e-4 và APK này không đổi nhãn. Đã chuyển phép sigmoid ở benchmark sang NumPy float64 như fast_gnn.predict. Kiểm tra lại trên Kaggle trước khi dùng kết quả mới. v3 đã gửi với mã cũ.
 19. **Tách trạng thái thu đủ khỏi kết quả kiểm toán** (16/12). Monitor recovery kết thúc mã 0 sau khi thu đủ 46 báo cáo XAI và 11 báo cáo cost. [Cost v3](results/evidence-16/cost-v3-audit.csv) vẫn có 3 quyết định đổi ở seed 2026 và một sai số vượt 1e-4 ở seed 42. CPU, hệ điều hành, số luồng và phạm vi đo trùng với v2 không chứng minh cùng máy hoặc cùng phiên. Không công bố hạng từ hai lượt ghép.
+
+20. **Tách họ thí nghiệm khi mở rộng danh sách model** (16/12). summarize_residual_diagnostics.py từng coi tất cả model ngoài BOUNDED_VARIANTS là residual. Khi thêm 10 biến thể recall, bộ lọc cũ sẽ tìm sai collector. Đã tách --recall và đọc phiên bản từ biên nhận. Dựng lại hai bảng diagnostics-per-seed.csv trên ORICO, SHA-256 khớp bản lưu residual (8847491e8722) và bounded (e168d82eee42).
+
+21. **Đối chiếu PID của job thu với tiến trình thật sau khi nối phiên** (16/12). Lúc 16:47 state.json của apkdetect-pull-1216 còn ghi running nhưng PID 29175 và các worker đã mất, finish.log mới có một PULLED. Dùng marker và exact ref khi tiếp tục tải.
+
+22. **Tạo thư mục kết quả trước lần ghi audit đầu tiên** (16/12). finish-b.log ghi ALL_RECALL_DOWNLOADED rồi lỗi OSError vì results/recall-16 chưa tồn tại. Tách tên CSV audit B3 và recall để không ghi đè, chạy lại từ rebuild khi biên nhận và kiểm kê tải đã đủ.
+
+23. **Không sửa tại chỗ script Bash đang chạy** (16/12). Khi chỉnh danh sách strata lúc rebuild-c đang chạy, Bash đọc tiếp lệch vị trí sau khi xuất 528 dòng validation và báo syntax error near unexpected token then. Bản trên đĩa qua bash -n. Chạy bản sao cố định khi cần sửa song song. Giữ cùng danh sách GNN cho strata và bảng XAI.
+
+24. **Kiểm tra đầu vào trước khi dựng cache** (16/12). buidinh0303/apkdetect-recall-maple-creek/1 lỗi StopIteration tại rglob("saved.zip") sau 2.297 giây dựng cache. Dò đường dẫn dataset theo owner và slug, hỗ trợ cả tệp nén và thư mục đã giải nén, xác minh SHA-256 từng tệp. Marker chỉ xác nhận thu output, v1 có 2 file metadata và 0 báo cáo.
+
+25. **Kiểm toán từng epoch sau lỗi worker** (17/12). cedar-brook/1 ERROR ở epoch 13 seed 2026 nhưng epoch 14 đã hoàn thành trên GPU còn lại. recovery2-audit.partial.csv xác nhận 43/46, thiếu 13, 15 và cuối. Chỉ lập lịch lại phần thiếu.
+
+26. **Kiểm tra cả quyết định tại ngưỡng validation trước khi tổng hợp cost** (17/12). cedar-hill/1 COMPLETE, 21/21 file nhưng 5/10.512 quyết định đổi từ dương sang âm ngay tại probability = threshold, dù sai số từng điểm đổi nhãn ≤ 3,34e-9. Không tải lại hoặc nới kiểm toán. Dùng scripts/audit_cost17.py đối chiếu parquet trong ZIP đã gửi, giữ diagnostics riêng và chỉ tổng hợp model đạt cả ba seed.
+
+27. **Kiểm tra thiết bị trước khi nối monitor sau EIO** (17/12). Kernel hệ điều hành ghi USB disconnect và lost async page write trên sda2 lúc 18:11:31. Job apkdetect-node-1217b lỗi ghi log lúc 19:30. Khi ORICO vắng mặt, kiểm kê file từ Kaggle theo exact version, không tạo thư mục thay ổ. Khi ổ trở lại kiểm tra mount, marker, tính toàn vẹn file và PID trước khi nối thu.

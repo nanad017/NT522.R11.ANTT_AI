@@ -182,19 +182,27 @@ def test_residual_recipe(tmp_path, monkeypatch):
     import sys
     import yaml
     from android_models.training.residual_fixed import VARIANTS, residual_hooks
+    from android_models.training import recall_fixed
     from android_models.xai.tier1_concepts import ACTIVE_SECURITY_CONCEPTS
 
     names = NAMES + ["security." + c for c in ACTIVE_SECURITY_CONCEPTS if c != "network"]
     monkeypatch.setattr(sys.modules[__name__], "NAMES", names)
     build_cache(_rows(tmp_path / "data"), tmp_path / "cache", workers=1)
     methods = yaml.safe_load(Path("configs/models/fixed_epoch.yaml").read_text())["methods"]
+    monkeypatch.setattr(recall_fixed, "__file__", str(tmp_path / "recall_fixed.py"))
+    groups = {f"{i + 1:064x}": 2 * (i % 2) + (i // 2) % 2 for i in range(6)}
+    (tmp_path / "recall_groups.json").write_text(json.dumps(groups))
     for kind in VARIANTS:
-        cfg = {"device": "cpu", "epochs": 1}
+        cfg = {"device": "cpu", "epochs": 2 if kind.startswith("gcn_fpr_") else 1}
         hooks = residual_hooks(kind, cfg, methods[kind])
         out = tmp_path / kind
         train_fixed_epoch_gnn(tmp_path / "cache", kind, out, cfg, 13, **hooks)
+        if kind.startswith("gcn_fpr_"):
+            history = json.loads((out / "history.json").read_text())
+            assert history[0]["rank_pairs"] == 0 < history[1]["rank_pairs"]
+            assert history[1]["rank_mean"] > 0
         model, meta = load_trained_gnn(out / "checkpoints")
-        snap, _ = load_trained_gnn(out / "checkpoints/epochs/epoch_00")
+        snap, _ = load_trained_gnn(out / "checkpoints/epochs" / f"epoch_{cfg['epochs']-1:02d}")
         assert meta["training"]["hidden_dim"] == methods[kind]["hidden_dim"]
         x = torch.randint(2, (12, len(names))).float()
         x[1] = x[0]

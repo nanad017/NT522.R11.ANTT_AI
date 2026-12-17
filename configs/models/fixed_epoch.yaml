@@ -63,7 +63,25 @@ methods:
   gcn_both32: {hidden_dim: 32, residual: true, rank_weight: 0.5}
   gcn_res64_s01: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 0.10, residual_bound: 0.0}
   gcn_res64_s02: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 0.20, residual_bound: 0.0}
+  gcn_fpr_hard_single: {hidden_dim: 64, residual: true, rank_weight: 0.1, residual_scale: 0.20, residual_bound: 0.0, sampling: hard, tail_fraction: 0.05, pairs_per_epoch: 128, two_views: false, node_weight: 0.0}
+  gcn_fpr_hard_double: {hidden_dim: 64, residual: true, rank_weight: 0.1, residual_scale: 0.20, residual_bound: 0.0, sampling: hard, tail_fraction: 0.05, pairs_per_epoch: 128, two_views: true, node_weight: 0.0}
+  gcn_fpr_hard_consistent: {hidden_dim: 64, residual: true, rank_weight: 0.1, residual_scale: 0.20, residual_bound: 0.0, sampling: hard, tail_fraction: 0.05, pairs_per_epoch: 128, two_views: true, node_weight: 0.05}
+  gcn_fpr_random_single: {hidden_dim: 64, residual: true, rank_weight: 0.1, residual_scale: 0.20, residual_bound: 0.0, sampling: random, tail_fraction: 0.05, pairs_per_epoch: 128, two_views: false, node_weight: 0.0}
+  gcn_fpr_random_double: {hidden_dim: 64, residual: true, rank_weight: 0.1, residual_scale: 0.20, residual_bound: 0.0, sampling: random, tail_fraction: 0.05, pairs_per_epoch: 128, two_views: true, node_weight: 0.0}
+  gcn_fpr_random_consistent: {hidden_dim: 64, residual: true, rank_weight: 0.1, residual_scale: 0.20, residual_bound: 0.0, sampling: random, tail_fraction: 0.05, pairs_per_epoch: 128, two_views: true, node_weight: 0.05}
+  gcn_node_control: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 0.20, residual_bound: 0.0, node_weight: 0.0}
+  gcn_node_consistency: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 0.20, residual_bound: 0.0, node_weight: 0.05}
   gcn_res64_s035: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 0.35, residual_bound: 0.0}
   gcn_res64_b10: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 1.0, residual_bound: 1.0}
   gcn_res64_b20: {hidden_dim: 64, residual: true, rank_weight: 0.0, residual_scale: 1.0, residual_bound: 2.0}
   gcn_res48_b15: {hidden_dim: 48, residual: true, rank_weight: 0.0, residual_scale: 1.0, residual_bound: 1.5}
+  gcn_s02_sqrt: {hidden_dim: 64, residual: true, residual_scale: 0.2, residual_bound: 0.0, balance: sqrt, dro_step: 1.0, rank_weight: 0.0, memory_batches: 32}
+  gcn_s02_dro: {hidden_dim: 64, residual: true, residual_scale: 0.2, residual_bound: 0.0, balance: dro, dro_step: 1.0, rank_weight: 0.0, memory_batches: 32}
+  gcn_s02_memory: {hidden_dim: 64, residual: true, residual_scale: 0.2, residual_bound: 0.0, balance: plain, dro_step: 1.0, rank_weight: 0.5, memory_batches: 32}
+  gcn_s02_sqrt_memory: {hidden_dim: 64, residual: true, residual_scale: 0.2, residual_bound: 0.0, balance: sqrt, dro_step: 1.0, rank_weight: 0.5, memory_batches: 32}
+  gcn_s02_dro_memory: {hidden_dim: 64, residual: true, residual_scale: 0.2, residual_bound: 0.0, balance: dro, dro_step: 1.0, rank_weight: 0.5, memory_batches: 32}
+  gcn_s035_sqrt: {hidden_dim: 64, residual: true, residual_scale: 0.35, residual_bound: 0.0, balance: sqrt, dro_step: 1.0, rank_weight: 0.0, memory_batches: 32}
+  gcn_s035_dro: {hidden_dim: 64, residual: true, residual_scale: 0.35, residual_bound: 0.0, balance: dro, dro_step: 1.0, rank_weight: 0.0, memory_batches: 32}
+  gcn_s035_memory: {hidden_dim: 64, residual: true, residual_scale: 0.35, residual_bound: 0.0, balance: plain, dro_step: 1.0, rank_weight: 0.5, memory_batches: 32}
+  gcn_s035_sqrt_memory: {hidden_dim: 64, residual: true, residual_scale: 0.35, residual_bound: 0.0, balance: sqrt, dro_step: 1.0, rank_weight: 0.5, memory_batches: 32}
+  gcn_s035_dro_memory: {hidden_dim: 64, residual: true, residual_scale: 0.35, residual_bound: 0.0, balance: dro, dro_step: 1.0, rank_weight: 0.5, memory_batches: 32}

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from safetensors import safe_open
+from android_models.training.residual_fixed import RECALL_VARIANTS
 
 SEEDS = (13, 42, 2026)
 
@@ -23,6 +24,8 @@ def panel(k):
                 raise ValueError(f"Invalid plan for {group}")
             for model in models:
                 yield f"{group}-{model}", model, seed, f"{group}-{model}"
+        for model in RECALL_VARIANTS:
+            yield f"recall-{model}", model, seed, f"recall-{model}"
 
 
 def check(k):
@@ -45,8 +48,14 @@ def check(k):
         except (OSError, ValueError, KeyError) as err:
             issues.append(f"{name} {err}")
     print(f"{len(refs)} collector refs, {len(issues)} marker issues", flush=True)
-    runs = weights = reports = epochs = 0
+    runs = weights = reports = epochs = expected_epochs = 0
     for name, model, seed, source in panel(k):
+        runs += 1
+        if source:
+            expected_epochs += 15
+        if name not in roots:
+            issues.append(f"{name} seed {seed} missing collector ref")
+            continue
         root = roots[name]
         run = root / model / f"seed_{seed}"
         for item in ("fit.json", "metrics/predictions.parquet", "history.json"):
@@ -73,6 +82,9 @@ def check(k):
             path = root / rel
             if model == "gcn_res64_s035" and seed == 13 and split == "test" and not path.exists():
                 path = roots["bounded-rescore"] / rel
+            if (model == "gcn_s035_sqrt_memory" and seed == 2026 and split == "validation"
+                    and not path.exists() and "recall-repair" in roots):
+                path = roots.get("recall-replay", roots["recall-repair"]) / rel
             if path.is_file() and path.stat().st_size:
                 reports += 1
             else:
@@ -81,6 +93,10 @@ def check(k):
             missing = []
             for i in range(1, 16):
                 base = roots["bounded-rescore" if model == "gcn_res64_s035" else source]
+                if model == "gcn_s035_sqrt_memory" and "recall-repair" in roots:
+                    base = roots["recall-repair"]
+                    if seed == 2026 and i in (13, 15):
+                        base = roots.get("recall-replay", base)
                 d = base / f"epoch_{i:02d}" / model / f"seed_{seed}"
                 if all((d / f).is_file() and (d / f).stat().st_size for f in
                        ("metrics/predictions.parquet", f"{model}-{seed}-validation-v2.json")):
@@ -89,9 +105,8 @@ def check(k):
                     missing.append(i)
             if missing:
                 issues.append(f"{model} {seed} validation epochs {missing}")
-        runs += 1
     print(f"{runs} GNN runs, {weights}/{17*runs} checkpoints, {reports}/{2*runs} final reports, "
-          f"{epochs}/1350 intermediate reports")
+          f"{epochs}/{expected_epochs} intermediate reports")
     for issue in issues:
         print(issue)
     return bool(issues)

@@ -1,0 +1,42 @@
+{
+  "model": "gcn_fpr_hard_consistent",
+  "epoch": 16,
+  "training_ref": "annhannh331/apkdetect-fpr17-gcn-fpr-hard-consistent/1",
+  "thresholds": {
+    "13": {
+      "max_f1_probability": 0.9435106905105294,
+      "logit_caps": {
+        "1": 1.5833966732025149,
+        "3": 0.5980675220489503,
+        "5": -0.5239415168762206
+      }
+    },
+    "42": {
+      "max_f1_probability": 0.9942656986874766,
+      "logit_caps": {
+        "1": 5.025320053100587,
+        "3": 3.1422100067138676,
+        "5": 2.2952105998992924
+      }
+    },
+    "2026": {
+      "max_f1_probability": 0.9723023715917346,
+      "logit_caps": {
+        "1": 3.4579229354858403,
+        "3": 1.446321249008179,
+        "5": 0.6374642848968507
+      }
+    }
+  },
+  "saved_hashes": {
+    "gcn_fpr_hard_consistent/seed_13/metrics/predictions.parquet": "1d611d504ee0cc793d633ee3f63bac6c965cdc86f24f4248743b0b0a991c59ff",
+    "gcn_fpr_hard_consistent/seed_13/checkpoints/checkpoint.json": "8420c1ebd273a3dd56416b6c332ade3be6d5137cf07c100bc473c4c2eba2404f",
+    "gcn_fpr_hard_consistent/seed_13/checkpoints/checkpoint.safetensors": "3949546eb1e2c974532ffdb0883d761484cc2c86dd783f466ea2207ed9dc2c05",
+    "gcn_fpr_hard_consistent/seed_42/metrics/predictions.parquet": "aa8bdb21f504c1860d8b0583c5f851dc862f39c98a6976c044be47c74e894600",
+    "gcn_fpr_hard_consistent/seed_42/checkpoints/checkpoint.json": "843576b1531fb31a57f469e97fc9aa651679b12bca5f73dbaf65f1973073b50f",
+    "gcn_fpr_hard_consistent/seed_42/checkpoints/checkpoint.safetensors": "c02cdf1e2e522856a224f40baa479813638f4814536b229c5b84512c62cee34e",
+    "gcn_fpr_hard_consistent/seed_2026/metrics/predictions.parquet": "d62040557e59efcb0a00e6eed376fb244514576e6f90c133de60177e4b7ed995",
+    "gcn_fpr_hard_consistent/seed_2026/checkpoints/checkpoint.json": "536169d0df964ee17dc7457c7462d7a5f295e5b6af463e07d921cda1e7429948",
+    "gcn_fpr_hard_consistent/seed_2026/checkpoints/checkpoint.safetensors": "5bb03a1dc4ec2ad7e65d82a364f140f8feb727034c20a7ab5e645f45a1692add"
+  }
+}

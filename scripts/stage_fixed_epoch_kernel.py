@@ -37,11 +37,13 @@ FILES = (
 )
 
 
-def _overlay() -> tuple[str, str]:
+def _overlay(recall_groups: Path | None = None) -> tuple[str, str]:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for path in sorted((ROOT / "src/android_models").rglob("*.py")):
             zf.write(path, str(path.relative_to(ROOT)))
+        if recall_groups:
+            zf.write(recall_groups, "src/android_models/training/recall_groups.json")
         for rel in FILES:
             zf.write(ROOT / rel, rel)
     raw = buf.getvalue()
@@ -64,11 +66,14 @@ def main() -> None:
     parser.add_argument("--score-epochs", action="store_true", help="Score validation 1–15 after final XAI")
     parser.add_argument("--epoch-source", help="Same-owner completed kernel supplying fixed-epoch checkpoints; jobs are model:seed:epoch (one-based)")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--recall-groups", type=Path)
     args = parser.parse_args()
     owner, slug = args.id.split("/")
     if re.sub(r"[^a-z0-9]+", "-", args.title.lower()).strip("-") != slug:
         raise SystemExit("title does not produce the slug (LESSON_OP: ghost refs)")
-    b64, sha = _overlay()
+    if any(j.startswith(("gcn_s02_", "gcn_s035_", "gcn_fpr_")) for j in args.jobs) and not args.epoch_source and not args.recall_groups:
+        parser.error("Recall training needs --recall-groups from build_recall_groups.py")
+    b64, sha = _overlay(args.recall_groups)
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     dirty = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain"], capture_output=True, text=True).stdout.strip())
 

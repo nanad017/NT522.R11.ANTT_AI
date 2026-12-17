@@ -1,6 +1,6 @@
 # Android static extraction quickstart
 
-All commands below run from `/home/rl/Data`. The locked Python environment is
+Run from the repository root. For current GNN experiments see [the modeling guide](MODELING_QUICKSTART.md). The locked Python environment is
 defined by `pyproject.toml` and `uv.lock`; credentials stay in the user's rclone
 configuration and are not copied into this project.
 

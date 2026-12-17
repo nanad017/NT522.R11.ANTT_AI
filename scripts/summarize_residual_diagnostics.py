@@ -6,21 +6,33 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from android_models.training.residual_fixed import BOUNDED_VARIANTS, VARIANTS
+from android_models.training.residual_fixed import BOUNDED_VARIANTS, FPR_VARIANTS, NODE_VARIANTS, RECALL_VARIANTS, VARIANTS
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--collected", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--bounded", action="store_true")
+    family = p.add_mutually_exclusive_group()
+    family.add_argument("--bounded", dest="group", action="store_const", const="bounded")
+    family.add_argument("--recall", dest="group", action="store_const", const="recall")
+    p.set_defaults(group="residual")
     args = p.parse_args()
     rows = []
     for kind in VARIANTS:
-        if (kind in BOUNDED_VARIANTS) != args.bounded:
+        if kind in NODE_VARIANTS + FPR_VARIANTS:
             continue
-        group = "bounded" if args.bounded else "residual"
+        group = "residual"
+        if kind in BOUNDED_VARIANTS:
+            group = "bounded"
+        elif kind in RECALL_VARIANTS:
+            group = "recall"
+        if group != args.group:
+            continue
         version = "v2" if kind == "gcn_res32" else "v1"
+        if group == "recall":
+            receipt = args.collected.parent / "recall-16" / f"{kind}.accepted"
+            version = "v" + receipt.read_text().strip().split("/")[-1]
         root = args.collected / f"{group}-{kind}/{version}/apkdetect"
         for seed in [13, 42, 2026]:
             run = root / kind / f"seed_{seed}"

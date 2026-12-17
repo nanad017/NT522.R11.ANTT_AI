@@ -17,6 +17,9 @@ GNNS = DEFAULT_GNNS + ("gcn_mean", "gcn_top", "gcn_concept", "gcn_concept48", "g
             "gcn_concept32", "gcn32", "gcn_concept_mean", "gcn_concept01", "gcn_concept10")
 GNNS += tuple(f"gcn_{mode}{width}" for width in (64, 48, 32) for mode in ("res", "rank", "both"))
 GNNS += ("gcn_res64_s01", "gcn_res64_s02", "gcn_res64_s035", "gcn_res64_b10", "gcn_res64_b20", "gcn_res48_b15")
+GNNS += ("gcn_s02_sqrt", "gcn_s035_sqrt", "gcn_node_control", "gcn_node_consistency")
+GNNS += tuple(f"gcn_fpr_{mode}_{view}" for mode in ("hard", "random")
+              for view in ("single", "double", "consistent"))
 ML_ARTIFACTS = "minhgia2026/apkdetect-xai-run-artifacts"
 FEATURE_HASH = "a7c7438dbc8ed9065bb34bcf1de34814979fb18c61598afc69f6bd1c0358a335"
 
@@ -30,7 +33,10 @@ def main() -> None:
                    help="GNNs with three collected checkpoints to include (default: all)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--gnn-only", action="store_true", help="Measure only the requested GNN checkpoints")
+    p.add_argument("--split", choices=("validation", "test"), default="test")
     args = p.parse_args()
+    if args.split == "validation" and not args.gnn_only:
+        p.error("Validation cost is GNN-only")
     gnns = tuple(dict.fromkeys(args.gnns))
     owner, slug = args.id.split("/")
     if (not args.gnn_only and owner != "trietbackup") or re.sub(r"[^a-z0-9]+", "-", args.title.lower()).strip("-") != slug:
@@ -49,7 +55,16 @@ def main() -> None:
                     raise ValueError(f"Expected one run for {path}, got {matches}")
                 for name in ("checkpoints/checkpoint.safetensors", "checkpoints/checkpoint.json",
                              "metrics/predictions.parquet"):
-                    z.write(matches[0] / name, Path("detector-runs") / path / name)
+                    dest = Path("detector-runs") / path / name
+                    if args.split == "validation" and name.endswith(".parquet"):
+                        import pandas as pd
+
+                        val = pd.read_parquet(matches[0] / name, filters=[("split", "=", "validation")])
+                        if len(val) != 584 or not val.apk_sha256.is_unique:
+                            raise ValueError(f"Invalid validation predictions for {path}")
+                        z.writestr(dest.as_posix(), val.to_parquet(index=False))
+                    else:
+                        z.write(matches[0] / name, dest)
     (assets / "dataset-metadata.json").write_text(json.dumps({
         "id": f"{owner}/{dataset_slug}", "title": f"{args.title} Runs",
         "licenses": [{"name": "other"}],
@@ -125,7 +140,7 @@ import shutil
 try:
     subprocess.run([sys.executable, str(source / "scripts/benchmark_detector_cost.py"),
                     "--data", str(data), "--output", str(scratch), "--manifest", str(manifest),
-                    "--feature-hash", {FEATURE_HASH!r}], check=True)
+                    "--split", {args.split!r}, "--feature-hash", {FEATURE_HASH!r}], check=True)
 finally:
     reports = sorted(scratch.glob("*-cost.json"))
     for report in reports:

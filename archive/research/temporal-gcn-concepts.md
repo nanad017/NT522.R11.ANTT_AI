@@ -19,4 +19,4 @@ Thiết kế factorial gồm GCN hiện có, GCN + concept, GCN + trọng số n
 - PR-AUC toàn test và tầng APK có mã. Giữ biên non-inferiority 0,01 so với GCN và bootstrap ghép cặp.
 - PR-AUC từng năm với số APK, tỷ lệ malware và CI. Tập trung 2025–2026. Test hiện tại đã được dùng trong các lượt nghiên cứu trước nên kết quả trên đó là đánh giá hồi cứu. Nếu có cohort tương lai chưa xem, dùng nó để xác nhận robustness. [TESSERACT](https://www.usenix.org/conference/usenixsecurity19/presentation/pendlebury)
 - Bốn metric XAI v2 trên cùng cohort, cùng ngân sách perturbation, cùng đối chứng ngẫu nhiên. Báo capture và concept reliance cạnh T1 ΔC. Báo riêng đóng góp node × concept của nhánh cộng tính.
-- P95 latency và peak RSS trong cùng phép đo CPU batch 1. [Giao thức latency và cost](detection-latency.md)
+- P95 latency và peak RSS trong cùng phép đo CPU batch 1. [Giao thức latency và cost](../../docs/research/detection-latency.md)

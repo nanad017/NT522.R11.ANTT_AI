@@ -20,10 +20,16 @@ TIERS = ("tier1", "tier2")
 
 def load_epoch(roots: list[Path], final_roots: list[Path], model: str, seed: int, epoch: int):
     if epoch == 16:
+        # A recovery notebook can supply the report without replacing frozen predictions.
+        name = f"{model}-{seed}-validation-v2.json"
         for root in final_roots:
             predictions = root / model / f"seed_{seed}" / "metrics/predictions.parquet"
             if predictions.is_file():
-                return predictions, root / "xai_v2" / f"{model}-{seed}-validation-v2.json"
+                report = root / "xai_v2" / name
+                if not report.is_file():
+                    report = next((r / "xai_v2" / name for r in final_roots
+                                   if (r / "xai_v2" / name).is_file()), report)
+                return predictions, report
     else:
         for root in roots:
             work = root / f"epoch_{epoch:02d}" / model / f"seed_{seed}"

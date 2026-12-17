@@ -93,12 +93,20 @@ Tài liệu này tổng hợp đầy đủ các bài báo khoa học và tài li
 ## Thử nghiệm readout GCN trên FCG ngày 14/12/2026
 
 - [Kipf & Welling, ICLR 2017](https://openreview.net/forum?id=SJU4ayYgl). Dùng lại encoder GCN hai tầng của baseline, gồm các đối chứng thu hẹp chiều.
-- [Interpretable and Parameter Efficient Graph Neural Additive Models with Random Fourier Features, NeurIPS 2025](https://proceedings.neurips.cc/paper_files/paper/2025/hash/8caa0e69d7e5bef025e118da9ff35a6c-Abstract-Conference.html). Tham khảo nguyên lý cộng tính. Phép chiếu điểm node, nhánh concept tuyến tính và cách chia trọng số mean/top-k là [thiết kế thử nghiệm nội bộ](research/fcg-node-evidence.md). Các lượt này không sử dụng RFF.
+- [Interpretable and Parameter Efficient Graph Neural Additive Models with Random Fourier Features, NeurIPS 2025](https://proceedings.neurips.cc/paper_files/paper/2025/hash/8caa0e69d7e5bef025e118da9ff35a6c-Abstract-Conference.html). Tham khảo nguyên lý cộng tính. Phép chiếu điểm node, nhánh concept tuyến tính và cách chia trọng số mean/top-k là [thiết kế thử nghiệm nội bộ](../archive/research/fcg-node-evidence.md). Các lượt này không sử dụng RFF.
 
 ## GCN vòng 2 ngày 14/12/2026
 
-Giữ encoder GCN của Kipf & Welling như vòng 1. [RankNet, Burges và cộng sự, ICML 2005](https://www.microsoft.com/en-us/research/publication/learning-to-rank-using-gradient-descent/) là cơ sở của pairwise logistic loss. Quy tắc ghép cặp theo log2 kích thước FCG, hệ số 0,5 và nhánh trung bình theo 11 concept khởi tạo 0 là lựa chọn nội bộ trong [R1–R9](research/residual-gcn.md).
+Giữ encoder GCN của Kipf & Welling như vòng 1. [RankNet, Burges và cộng sự, ICML 2005](https://www.microsoft.com/en-us/research/publication/learning-to-rank-using-gradient-descent/) là cơ sở của pairwise logistic loss. Quy tắc ghép cặp theo log2 kích thước FCG, hệ số 0,5 và nhánh trung bình theo 11 concept khởi tạo 0 là lựa chọn nội bộ trong [R1–R9](../archive/research/residual-gcn.md).
 
 ### GCN với nhánh concept có giới hạn
 
 [Vòng 3](research/bounded-residual-gcn.md) giữ GCN và nhánh concept vòng 2. Nhân logit nhánh với α hoặc dùng b × tanh(logit/b) là hai điều chỉnh nội bộ để kiểm soát tỷ trọng nhánh. Giải thích Grad×Input dùng chung giao thức, phân rã nội tại báo riêng. Đề xuất nhất quán đóng góp node giữa hai lần dropout là giả thuyết nội bộ tiếp nối đối chứng Self-Consistency, chưa có kết quả thực nghiệm.
+
+## Nhất quán đóng góp node (17/12/2026)
+
+[Đề xuất nội bộ trên B2](research/bounded-residual-gcn.md) dùng hai lượt dropout để đo dao động trên cùng FCG. [Cách triển khai](research/node-17.md) mở rộng phân rã tuyến tính cục bộ của ResidualGCN sang batch và mặt nạ dropout, thêm khoảng cách L2 giữa đóng góp có dấu đã chuẩn hóa. Đối chứng hai lượt BCE tách ảnh hưởng của số lượt tính khỏi ảnh hưởng của loss. Giữ Grad×Input để so sánh ngoài phương pháp, intrinsic để kiểm tra cơ chế.
+
+## Xếp hạng ở vùng FPR thấp, đề xuất 17/12/2026
+
+[Zhu và cộng sự, ICML 2022](https://proceedings.mlr.press/v162/zhu22g.html) nghiên cứu tối ưu partial AUC bằng các hàm mục tiêu DRO. Dùng làm cơ sở để tập trung vào mẫu âm có điểm cao. [Thử nghiệm FPR-17](research/fpr-17.md) giữ BCE của B2 và thêm loss logistic theo cặp kiểu RankNet trên mẫu âm khó của train. Đây là xấp xỉ thăm dò, không tuyên bố tái lập thuật toán hay kết quả của bài báo. Khác Group DRO của recall-16 ở cách xác định rủi ro.

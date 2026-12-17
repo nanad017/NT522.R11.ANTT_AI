@@ -22,3 +22,11 @@ Bảng detection dùng **bộ nhớ đỉnh khi suy luận (MiB)**, cùng phạm
 [Evidence cost v2](../../results/evidence-16/cost-v2-audit.csv) có 34/45 báo cáo và 19 quyết định khác nhãn gốc. Chạy `python scripts/audit_evidence_cost.py "$K/xai-v2-collected" --output results/evidence-16/cost-v2-audit.csv` để đối chiếu. Dùng logit float32 chuyển sang float64 trước sigmoid như lúc tạo predictions. Giữ đầy đủ số đo ngay cả khi có sai lệch để chẩn đoán. Bảng tổng hợp nghiêm ngặt yêu cầu sai số ≤ 1e-4 và nhãn trùng khi có reference_verdict. Với báo cáo cũ thiếu trường này, đối chiếu trực tiếp với parquet. Không coi v2 cộng v3 là phép đo cùng phiên.
 
 Ngày 16/12 đã kiểm tra [11 báo cáo v3](../../results/evidence-16/cost-v3-audit.csv) bằng `python scripts/audit_cost_recovery.py "$K/xai-v2-collected" --output results/evidence-16/cost-v3-audit.csv`. Cả 9 lượt ML khớp nhãn gốc. Với gcn_concept10, seed 42 có một sai số 0,001263 nhưng không đổi nhãn, seed 2026 có ba nhãn thay đổi dù sai số tối đa chỉ 5,71×10⁻⁶. V3 dùng sigmoid cũ, chưa kiểm chứng bản sửa float64. Đã thu đủ 45 lượt qua hai phiên, chưa đủ điều kiện công bố bảng chi phí chung.
+
+## Cost-17, số liệu bổ sung ngày 17/12/2026
+
+Theo quyết định của chủ dự án, vẫn đo latency và RAM nhưng tạm bỏ efficiency khỏi tiêu chí xếp hạng, xét đạt và lựa chọn phương pháp. Chi phí không dùng để phân xử khi bằng điểm. Các job training vẫn lưu runtime và đỉnh VRAM theo epoch.
+
+Riêng vòng này dùng 584 APK validation của 12 cấu hình trong [ma trận FPR-17](fpr-17.md), mỗi cấu hình ba seed, checkpoint cuối. Một phiên Kaggle T4 ×2 dùng CPU hai luồng, batch 1, warm-up tám APK, lấy trung vị ba lượt mỗi APK từ FCG trong RAM đến nhãn. Lưu p95 latency, p95 nhóm có mã và peak RSS. Tách khỏi bảng 903 APK test. Đối chiếu SHA, nhãn, năm, quyết định và sai số điểm với dự đoán đã lưu. Nếu kiểm toán không đạt, giữ số đo thô để chẩn đoán, không dùng để xếp hạng.
+
+Đợt đo trước cedar-hill/1 ngày 17/12 có [18 lượt chẩn đoán](../../results/cost-17-early/diagnostics.csv). [Năm quyết định đổi nhãn](../../results/cost-17-early/differences.csv) đều có xác suất gốc bằng đúng ngưỡng. [Bảng đạt kiểm toán](../../results/cost-17-early/DETECTOR_COST.md) chỉ gồm B3 và FPR hard_single. Không gộp với phiên đủ 12 cấu hình.
