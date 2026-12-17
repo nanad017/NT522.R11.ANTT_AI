@@ -28,3 +28,5 @@ Giữ max-F1 cho so sánh chính. Đối chiếu thêm trần FPR 1%, 3%, 5% tr�
 Giữ cân bằng detection và explainability, bổ sung yêu cầu tăng recall trong vùng FPR thấp. [Ma trận ablation](research/fpr-17.md) đối chiếu ba seed trên train/validation trước khi chọn phương pháp. Khi diễn giải, báo đồng thời PR-AUC, TPR, FPR, hai chỉ số ΔC và hai chỉ số κ của XAI v2. Báo thay đổi ghép cặp riêng cho APK có mã. Chưa khóa ngưỡng vận hành và chưa chọn mô hình thắng.
 
 [Kiểm chứng Hard Consistent](research/fpr-17.md) dùng duy nhất checkpoint cuối epoch 16, ba seed đã khóa. [Biên nhận ngưỡng](../results/locked-17/lock.json) lưu SHA-256 trọng số, metadata, dự đoán gốc, max-F1 và ba trần logit theo seed. Giữ nguyên dự đoán train/validation, chỉ bổ sung dự đoán test trong thư mục mới. Chấm XAI bằng mã gốc với calibration từ validation. Các lượt chấm bù trung gian chỉ phục vụ phân tích đường cong.
+
+**Kết luận sau kiểm chứng.** [Kết quả test](../results/locked-17/README.md) giữ B2 làm mốc. Hard Consistent cải thiện XAI nhưng không đạt biên PR-AUC so với B2 và GCN. Không dùng test để điều chỉnh lại ngưỡng hoặc chọn biến thể khác.

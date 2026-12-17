@@ -8,9 +8,9 @@ Cập nhật 17/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda e
 
 **20:10 UTC+7** ORICO đã gắn lại, đã sync, không ghi nhận EIO mới khi tải. Hai job apkdetect-{node,fpr}-1217c exit 0, FINAL_INVENTORY_OK ở ~/.codex/long-jobs/jobs/apkdetect-node-1217b/{node,fpr}-resume.log. Đã thu 8/8 ref v1 vào $K/xai-v2-collected/{node17,fpr17}-<model>/v1, kiểm toán đủ 24 lượt, 408 checkpoint, 24 XAI cuối và đối chiếu hash 250 XAI trung gian. Hai single COMPLETE, sáu kernel khác CANCEL_ACKNOWLEDGED. Cần chấm bù 110 XAI validation theo results/{node,fpr}-17/missing-validation.csv trước khi dựng bảng đủ epoch. Không chạy lại monitor cũ.
 
-### Đang thu trên Kaggle
+### Chấm bù validation trên Kaggle
 
-K=/run/media/odixe/ORICO/apkdetect/kaggle. Lúc 20:32 UTC+7 sáu kernel chấm bù đã nhận trạng thái RUNNING, job apkdetect-repair17-submit. Job apkdetect-repair17-pull theo dõi ~/.codex/long-jobs/repair17-pull.log, thu vào $K/xai-v2-collected, kiểm toán 110 báo cáo theo scripts/audit_validation_repair.py và dựng hai bảng validation. Kiểm tra REPAIR17_REBUILT và $K/repair-17/{node,fpr}.rebuild.log. Không ghi đè output gốc.
+K=/run/media/odixe/ORICO/apkdetect/kaggle. Lúc 20:32 UTC+7 sáu kernel chấm bù đã nhận trạng thái RUNNING, job apkdetect-repair17-submit. Job apkdetect-repair17-pull theo dõi ~/.codex/long-jobs/repair17-pull.log, thu vào $K/xai-v2-collected, kiểm toán 110 báo cáo theo scripts/audit_validation_repair.py và dựng hai bảng validation. Kiểm tra REPAIR17_REBUILT và $K/repair-17/{node,fpr}.rebuild.log. Không ghi đè output gốc. Đã thu và kiểm toán 13 báo cáo node_control lúc kiểm tra 22:15, còn năm kernel chờ thu.
 
 | Collector | Exact ref |
 |---|---|
@@ -21,7 +21,7 @@ K=/run/media/odixe/ORICO/apkdetect/kaggle. Lúc 20:32 UTC+7 sáu kernel chấm b
 | repair17-gcn_node_consistency | `chuchimnon/apkdetect-repair17-gcn-node-consistency/1` |
 | repair17-gcn_node_control | `catbaochau/apkdetect-repair17-gcn-node-control/1` |
 
-Test riêng `heykewtiie/apkdetect-locked-cedar-bay/1` RUNNING 20:30, collector locked17-cedar-bay. Job apkdetect-locked17-pull, log ~/.codex/long-jobs/locked17-pull.log. Kiểm tra LOCKED_TEST_AUDITED, [khóa](results/locked-17/lock.json), 24 model detection, 21 GNN XAI, ba seed và so sánh nhóm ở results/locked-17. [Tái lập](docs/MODELING_QUICKSTART.md). 62 test local qua tại $K/repair-17/pytest-full.log.
+**Test hoàn tất** `heykewtiie/apkdetect-locked-cedar-bay/1` COMPLETE 22:06, 14/14 file tại $K/xai-v2-collected/locked17-cedar-bay/v1. Job apkdetect-locked17-pull exit 0 lúc 22:13, ~/.codex/long-jobs/locked17-pull.log có LOCKED_TEST_AUDITED. Đã chạy lại scripts/report_locked_test.py vào thư mục tạm, audit.csv, paired-vs-b2.csv và frozen-rates.csv trùng từng byte. [Kết luận](results/locked-17/README.md) giữ B2, Hard Consistent hạng 10/24 PR-AUC, 2/21, 4/21, 4/21, 3/21 cho T1 ΔC, T1 κ@3, T2 ΔC, T2 κ@10. Không điều chỉnh theo test. [Tái lập](docs/MODELING_QUICKSTART.md). 62 test local qua tại $K/repair-17/pytest-final.log.
 
 Chủ dự án đã yêu cầu cập nhật tài liệu và push lên GitHub nhánh nghiên cứu sau khi có kết quả. Khi các job trả về, kiểm tra artifact thật, cập nhật README, CONTEXT, CONTINUE, docs và kết quả tương ứng rồi push. Không công bố số liệu chưa qua kiểm toán.
 
@@ -33,11 +33,11 @@ dinhan25/apkdetect-cost-olive-hill/1 COMPLETE, thu 39 file tại $K/xai-v2-colle
 
 ### FPR-17 đã thu
 
-Đã dựng results/fpr-17/final bằng report_fpr_ablation.py và report_balanced_validation.py, VALIDATION_PANEL 12 23, epoch 16 đủ ba seed. Xem docs/research/fpr-17.md. Ưu tiên kiểm chứng hard_consistent, giữ B2 làm mốc. Chưa chốt trần FPR. Tách bảng cuối khỏi việc phục hồi 110 báo cáo trung gian.
+Đã dựng results/fpr-17/final bằng report_fpr_ablation.py và report_balanced_validation.py, VALIDATION_PANEL 12 23, epoch 16 đủ ba seed. Xem docs/research/fpr-17.md. Đã kiểm chứng hard_consistent, giữ B2 làm mốc. Chưa chốt trần FPR. Tách bảng cuối khỏi việc phục hồi 110 báo cáo trung gian.
 
 Đã kiểm lại 1.652 file theo danh sách Kaggle, 18 lượt đạt audit, CRC 288 training_state.pt đạt, hash 188 XAI trung gian khớp. Xem ~/.codex/long-jobs/jobs/apkdetect-fpr-1217c/{recheck,verify}.log. Thiếu 82 XAI trung gian (hard_consistent 19, random_consistent 21, hard_double 23, random_double 19).
 
-Chủ dự án yêu cầu cân bằng detection và explainability, đồng thời cải thiện recall tại FPR tương đương. Hard Consistent là ứng viên kiểm chứng. [Ma trận và tiêu chí](docs/research/fpr-17.md) · [Kết quả sqrt validation](results/fpr-17/sqrt/summary.csv). Xem bài học 42 trước khi so XAI theo nhóm. Dùng toàn bộ validation và riêng APK có mã. Chỉ mở test cho ứng viên đã khóa, tách khỏi kernel gốc.
+Chủ dự án yêu cầu cân bằng detection và explainability, đồng thời cải thiện recall tại FPR tương đương. Hard Consistent đã được kiểm chứng. [Ma trận và tiêu chí](docs/research/fpr-17.md) · [Kết quả sqrt validation](results/fpr-17/sqrt/summary.csv). Xem bài học 42 trước khi so XAI theo nhóm. Dùng toàn bộ validation và riêng APK có mã. Chỉ mở test cho ứng viên đã khóa, tách khỏi kernel gốc.
 
 `K=/run/media/odixe/ORICO/apkdetect/kaggle`, `F=$K/fpr-17`. Đã kiểm cùng overlay 26de55c79005c819eb0a349176a94da9a0e23eb19f139c1dcc9781bb49b0752b, tree dirty, trùng Node-17 ở cấu hình chung, seeds, mã nhất quán node, kiến trúc và hai script chấm. Nhóm train từ $K/recall-16/groups.json. Local 61 test qua, 9 cảnh báo ($F/tests-final.log).
 

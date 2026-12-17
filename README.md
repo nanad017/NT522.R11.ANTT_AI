@@ -4,15 +4,19 @@ Dự án đánh giá phát hiện malware Android và giải thích GNN trên An
 
 ## Phạm vi hiện có
 
-- [Detection](results/recall-16/DETECTION.md) có 23 mô hình và [XAI v2](results/recall-16/leaderboard_v2.md) có 20 GNN, mỗi mô hình ba seed 13, 42 và 2026. ML truyền thống chỉ là baseline detection.
+- [Detection](results/locked-17/DETECTION.md) có 24 mô hình và [XAI v2](results/locked-17/leaderboard_v2.md) có 21 GNN, mỗi mô hình ba seed 13, 42 và 2026. ML truyền thống chỉ là baseline detection.
 - 9.855 APK hợp lệ gồm 8.368 train (2019–2021), 584 validation (2022) và 903 test (2023–2026). Giữ nguyên split theo SHA-256.
 - B2 là đối chứng hiện tại. [Node-17](docs/research/node-17.md) được đánh giá riêng trên validation.
 
-## Kết quả validation và kiểm chứng
+## Kết quả kiểm chứng
+
+**Giữ B2 làm mốc phát hiện.** Trên [903 APK test](results/locked-17/README.md), Hard Consistent cải thiện cả bốn metric XAI nhưng PR-AUC giảm từ 0,8534 xuống 0,8167. Ở max-F1, FPR tăng từ 1,78% lên 3,83% và chưa có bằng chứng recall tăng. Hard Consistent đứng thứ 10/24 về detection và đạt top 3 ở hai trong bốn metric XAI.
+
+## Cơ sở lựa chọn trên validation
 
 Đã so [12 cấu hình ở epoch 16](results/fpr-17/final/leaderboard_v2.md) trên 584 APK validation. Hard Consistent kết hợp GCN có nhánh concept giới hạn, xếp hạng mẫu âm khó và nhất quán node. PR-AUC đạt 0,9774 so với 0,9811 của B2, trong biên không thua kém 0,01. [Bốn chỉ số XAI](results/fpr-17/final/paired-xai-vs-b2.csv) tăng trên toàn tập và nhóm có mã. Tại FPR toàn tập 3%, recall trên 21 malware có mã tăng từ 14,29% lên 17,46%. CI 95% cho chênh lệch là [−3,17, +9,52] điểm phần trăm, chưa đủ để kết luận recall tăng.
 
-Đã [khóa phương pháp và ngưỡng](results/locked-17/lock.json) cho lượt kiểm chứng test. [Thiết kế, đối chứng và giới hạn](docs/research/fpr-17.md) · [Cost validation của 12 cấu hình](results/cost-17/README.md). Latency và RAM được báo riêng, không tham gia xếp hạng.
+[Phương pháp và ngưỡng đã khóa](results/locked-17/lock.json). [Thiết kế, đối chứng và giới hạn](docs/research/fpr-17.md) · [Cost validation của 12 cấu hình](results/cost-17/README.md). Latency và RAM được báo riêng, không tham gia xếp hạng.
 
 ## Tải artifact dung lượng lớn
 

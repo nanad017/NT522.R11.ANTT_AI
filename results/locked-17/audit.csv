@@ -1,0 +1,4 @@
+seed,epoch,split,n,max_logit_error,fallback_count
+13,16,test,903,4.00543212890625e-05,0
+42,16,test,903,4.9591064453125e-05,0
+2026,16,test,903,5.888938903808594e-05,0

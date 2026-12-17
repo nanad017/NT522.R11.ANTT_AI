@@ -1,6 +1,6 @@
 # Chọn hướng nghiên cứu ngày 17/12/2026
 
-**Giữ [B2](bounded-residual-gcn.md) làm mô hình tham chiếu.** Detection và explainability là hai mục tiêu chính ngang nhau. Yêu cầu bổ sung là cải thiện recall ở FPR tương đương, nhất là trên APK có mã. Đã chọn [Hard Consistent](fpr-17.md) để kiểm chứng sau so sánh 12 cấu hình ở epoch 16. Chưa chốt trần vận hành. So sánh 1%, 3%, 5% để người dùng lựa chọn. Hiệu năng tính toán chỉ dùng tham khảo. [Cost-17](detection-latency.md) đo riêng, không ảnh hưởng quyết định chọn phương pháp.
+**Giữ [B2](bounded-residual-gcn.md) làm mô hình tham chiếu.** Detection và explainability là hai mục tiêu chính ngang nhau. Yêu cầu bổ sung là cải thiện recall ở FPR tương đương, nhất là trên APK có mã. Sau so sánh 12 cấu hình ở epoch 16, [kiểm chứng test](../../results/locked-17/README.md) cho thấy Hard Consistent tăng XAI nhưng không đạt biên PR-AUC. Giữ B2. Chưa chốt trần vận hành. So sánh 1%, 3%, 5% để người dùng lựa chọn. Hiệu năng tính toán chỉ dùng tham khảo. [Cost-17](detection-latency.md) đo riêng, không ảnh hưởng quyết định chọn phương pháp.
 
 ## Vì sao hạ ngưỡng chưa đủ
 

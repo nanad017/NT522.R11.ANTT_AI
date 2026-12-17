@@ -54,3 +54,5 @@ Sau khi đủ sáu kernel FPR-17 và hai kernel Node-17, dùng `bash scripts/reb
 ## Kiểm chứng đã khóa trước khi mở test
 
 Chọn duy nhất gcn_fpr_hard_consistent epoch 16, ba seed 13/42/2026. Giữ B2 làm đối chứng chính, GCN là mốc không thua kém bổ sung. [Khóa checkpoint và ngưỡng](../../results/locked-17/lock.json) theo dự đoán validation gốc. So max-F1 chính và cả ba trần 1/3/5% đã quy định, không chọn ngưỡng theo test. Đánh giá PR-AUC biên 0,01 và bốn metric XAI trên cùng cohort, báo riêng nhóm có mã và FP từng nhóm. Dùng test lịch sử để kiểm chứng so sánh với baseline, chưa có cohort độc lập mới. Không chỉnh phương pháp theo các báo cáo trung gian chấm bù. Cost chỉ tham khảo.
+
+**Kết luận sau kiểm chứng.** [Kết quả test](../../results/locked-17/README.md) giữ B2 làm mốc. Hard Consistent cải thiện XAI nhưng không đạt biên PR-AUC so với B2 và GCN. Không dùng test để điều chỉnh lại ngưỡng hoặc chọn biến thể khác.
