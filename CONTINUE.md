@@ -12,7 +12,7 @@ Cập nhật 04:50 UTC+7. K=/run/media/odixe/ORICO/apkdetect/kaggle. Không tự
 
 [Thiết kế](docs/research/transfer-17.md) · [75 lượt, exact ref, collector](results/transfer-17/jobs.csv). Cùng overlay 8caf1a86e9af…, 16 epoch, T4 ×2 private. Đã thu 34/36 notebook vào $K/xai-v2-collected/transfer17-<tên>/v1, không có ERROR hay CANCEL. Còn `sonlebaodac/apkdetect-transfer-alder-bay/1` và `emtrangtri/apkdetect-transfer-copper-dawn/1` (GINE hard_consistent và GINE consistent seed 13) RUNNING lúc 04:35. Mỗi seed consistent mất 4,3–4,8 h trên các backbone khác.
 
-Monitor `$K/transfer-17/monitor.py` chạy trong Conda apk từ gốc repo, log `~/.codex/long-jobs/transfer17-pull.log`. Script bỏ qua thư mục đã có .collected.json, không push, in TRANSFER17_COLLECTED khi đủ. Nếu phiên ngắt, kiểm tra mount rồi chạy lại monitor.
+Monitor `$K/transfer-17/monitor.py` chạy trong Conda apk từ gốc repo, log `~/.codex/long-jobs/transfer17-pull.log`. Script bỏ qua thư mục đã có .collected.json, không push, in TRANSFER17_COLLECTED khi đủ. Từ 04:55 monitor chạy tách phiên bằng setsid nohup (PID 138531). Kiểm tra PID trước, chỉ chạy lại khi tiến trình đã mất.
 
 Đã kiểm toán đạt 23/25 model, 69 lượt seed (`scripts/audit_transfer.py`, log `~/.codex/long-jobs/transfer17-audit-partial.log`). Sai số logit lớn nhất 9,5e-6, không fallback. Còn transfer_gine_consistent và transfer_gine_hard_consistent.
 
