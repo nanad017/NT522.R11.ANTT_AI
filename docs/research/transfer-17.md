@@ -30,4 +30,8 @@ python scripts/audit_transfer.py "$K"
 python scripts/audit_transfer.py "$K" $(tail -n +2 results/transfer-17/jobs.csv | cut -d, -f1 | sort -u)
 ```
 
-So từng biến thể với backbone cùng seed. So consistent với double và hard_consistent với hard_double để tách phạt node. Dùng CI ghép cặp theo APK, biên PR-AUC 0,01, bốn metric chính XAI v2 và recall tại trần FPR 1/3/5% trên toàn bộ validation và nhóm có mã. Không chọn bằng cost. Chưa có kết quả để kết luận khả năng tổng quát.
+So từng biến thể với backbone cùng seed. So consistent với double và hard_consistent với hard_double để tách phạt node. Dùng CI ghép cặp theo APK, biên PR-AUC 0,01, bốn metric chính XAI v2 và recall tại trần FPR 1/3/5% trên toàn bộ validation và nhóm có mã. Không chọn bằng cost.
+
+## Kết quả ngày 18/12
+
+Cả 36 notebook đều COMPLETE và kiểm toán đạt 90/90 lượt. [Kết quả và CI](../../results/transfer-17/README.md) cho thấy phạt nhất quán node tăng XAI trên GAT và GraphSAGE nhưng làm giảm XAI trên GIN và GINE. Xếp hạng mẫu âm khó không cho mức tăng ổn định. GAT Hard Consistent là cấu hình duy nhất vừa tăng cả bốn chỉ số XAI vừa đạt biên PR-AUC 0,01 so với GAT, nhưng recall có mã ở trần FPR 3% giảm từ 19,05% xuống 9,52%, chỉ dựa trên 21 mẫu. Chưa mở test.

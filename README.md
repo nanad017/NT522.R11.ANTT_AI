@@ -18,7 +18,7 @@ Dự án đánh giá phát hiện malware Android và giải thích GNN trên An
 
 [Phương pháp và ngưỡng đã khóa](results/locked-17/lock.json). [Thiết kế, đối chứng và giới hạn](docs/research/fpr-17.md) · [Cost validation của 12 cấu hình](results/cost-17/README.md). Latency và RAM được báo riêng, không tham gia xếp hạng.
 
-[Transfer-17](docs/research/transfer-17.md) đã gửi [75 lượt validation](results/transfer-17/jobs.csv) để đánh giá năm biến thể loss trên GCN, GAT, GIN, GINE và GraphSAGE. Chưa có kết quả đã kiểm toán.
+[Transfer-17](docs/research/transfer-17.md) đã kiểm toán [75 lượt validation](results/transfer-17/README.md) trên GCN, GAT, GIN, GINE và GraphSAGE. Phạt nhất quán node tăng XAI trên GAT và GraphSAGE, làm giảm XAI trên GIN và GINE. GAT Hard Consistent tăng cả bốn chỉ số XAI và đạt biên PR-AUC so với GAT, nhưng recall có mã giảm. Chưa mở test.
 
 ## Tải artifact dung lượng lớn
 

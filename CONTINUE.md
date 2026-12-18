@@ -8,24 +8,20 @@ Cập nhật 18/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda e
 
 Cập nhật 04:50 UTC+7. K=/run/media/odixe/ORICO/apkdetect/kaggle. Không tự gửi thêm job.
 
-### Transfer-17 · đang thu, còn 2/36 notebook
+### Slide báo cáo môn học · xong
 
-[Thiết kế](docs/research/transfer-17.md) · [75 lượt, exact ref, collector](results/transfer-17/jobs.csv). Cùng overlay 8caf1a86e9af…, 16 epoch, T4 ×2 private. Đã thu 34/36 notebook vào $K/xai-v2-collected/transfer17-<tên>/v1, không có ERROR hay CANCEL. Còn `sonlebaodac/apkdetect-transfer-alder-bay/1` và `emtrangtri/apkdetect-transfer-copper-dawn/1` (GINE hard_consistent và GINE consistent seed 13) RUNNING lúc 04:35. Mỗi seed consistent mất 4,3–4,8 h trên các backbone khác.
+Deck Canva 26 trang `DAHeBT78K30` (sao từ mẫu DAHdvb38JgA), đã lưu và đọc lại kiểm tra: [sửa](https://www.canva.com/d/icd9kmrsY619GCc) · [xem](https://www.canva.com/d/cYJMoG9tU1CHq2S). Trên slide, B2 có tên CoRe-GCN và không ghi mã B2. Slide 6–7 chỉ dùng thông tin chung (hình draw.io 14, 15), không dùng số liệu dự án. Có thêm 2 trang dự phòng về hiệu quả (sau slide 20 và 23, số trang ghi "Dự phòng"); người dùng tự ẩn trong Canva. CoRe-GCN chỉ có số đo chi phí trên validation, 1/3 seed khớp nhãn. Mọi trang có speaker notes. `report/` (chưa commit git) chứa `report.md` (ý trình bày 26 slide kèm bảng nguồn số liệu), `README.md` (cách dựng lại hình), 13 draw.io, các biểu đồ matplotlib và `canva-assets.md`. Skill dùng chung ở `/home/odixe/Tools/canva-skills` đã viết lại: SKILL.md 6 bước, `references/style.md`, `references/canva-edit.md`; repo đó cũng chưa commit. Người dùng đã quyết: AUT chỉ có trong biểu đồ, không có trong bảng; α chỉ ghi 0,20 và ngưỡng chọn trên validation; phần II có đúng một bảng.
 
-Monitor `$K/transfer-17/monitor.py` chạy trong Conda apk từ gốc repo, log `~/.codex/long-jobs/transfer17-pull.log`. Script bỏ qua thư mục đã có .collected.json, không push, in TRANSFER17_COLLECTED khi đủ. Từ 04:55 monitor chạy tách phiên bằng setsid nohup (PID 138531). Kiểm tra PID trước, chỉ chạy lại khi tiến trình đã mất.
+### Transfer-17 · đã thu, kiểm toán và dựng bảng
 
-Đã kiểm toán đạt 23/25 model, 69 lượt seed (`scripts/audit_transfer.py`, log `~/.codex/long-jobs/transfer17-audit-partial.log`). Sai số logit lớn nhất 9,5e-6, không fallback. Còn transfer_gine_consistent và transfer_gine_hard_consistent.
+[Thiết kế](docs/research/transfer-17.md) · [Kết quả](results/transfer-17/README.md) · [75 lượt, exact ref, collector](results/transfer-17/jobs.csv). Cả 36 notebook đều COMPLETE. Monitor in TRANSFER17_COLLECTED lúc 04:40 ngày 18/12 (`~/.codex/long-jobs/transfer17-pull.log`). Artifact ở $K/xai-v2-collected/transfer17-<tên>/v1. `scripts/audit_transfer.py` đạt 90/90 lượt (15 baseline, 75 mới), log ở `~/.codex/long-jobs/transfer17-audit-full.log`. `python scripts/report_transfer.py "$K"` in TRANSFER_PANEL 30 40, log ở `~/.codex/long-jobs/transfer17-report.log`, kết quả ở results/transfer-17.
 
-Sau khi thu đủ, chạy theo thứ tự trong Conda apk từ gốc repo:
+Kết luận validation: phạt nhất quán node tăng XAI trên GAT và GraphSAGE, giảm XAI trên GIN và GINE. Xếp hạng mẫu âm khó không cho mức tăng ổn định. GAT Hard Consistent tăng cả bốn chỉ số XAI, ΔPR-AUC −0,0029 [−0,0063; +0,0003] so với GAT. Recall có mã ở trần FPR 3% đạt 9,52% so với 19,05% của GAT, chỉ dựa trên 21 mẫu. Chưa mở test, chưa gửi job mới.
 
-```bash
-export PYTHONPATH="$PWD/src:$PWD/scripts"
-python scripts/audit_transfer.py "$K"
-python scripts/audit_transfer.py "$K" $(tail -n +2 results/transfer-17/jobs.csv | cut -d, -f1 | sort -u)
-python scripts/report_transfer.py "$K"   # results/transfer-17, TRANSFER_PANEL 30 40
-```
-
-`report_transfer.py` đã chạy thử trên 24 model của bốn backbone đủ seed vào scratch, ra TRANSFER_PANEL 24 32. Chưa công bố số liệu. Sau đó viết kết quả vào docs/research/transfer-17.md, CONTEXT và README.
+Việc cần chủ dự án quyết định:
+1. Có khóa GAT Hard Consistent cho một lượt test riêng hay không. Lượt này cần thêm XAI test cho GAT và ứng viên, hoặc chờ cohort độc lập.
+2. Có kiểm chứng giả thuyết chuẩn hóa thông điệp, ví dụ dùng GIN với mean aggregation, hay không.
+3. Có điều chỉnh hệ số node theo từng backbone trên train/validation hay không.
 
 ### Chấm bù validation đã xong
 
