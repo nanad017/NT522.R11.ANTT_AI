@@ -15,7 +15,7 @@ from stage_xai_rescore import _code_overlay
 def plan():
     groups = {}
     for family in ("node", "fpr"):
-        with open(f"results/{family}-17/missing-validation.csv") as stream:
+        with open(f"archive/results/{family}-17/missing-validation.csv") as stream:
             for row in csv.DictReader(stream):
                 model = row["model"]
                 seed, epoch = int(row["seed"]), int(row["epoch"])
