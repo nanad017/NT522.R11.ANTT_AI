@@ -16,5 +16,8 @@ metadata for all 10,000 APKs used by the project.
    `source-archives.csv` from the project-owned remote using the recorded
    object IDs, then verify `source-checksums.sha256`.
 
+Checked on 2026-12-30: the Drive objects for `test/2024/test-2024-malware` and
+`test/2026/test-2026-malware` return 404. Recover those APKs from AndroZoo by SHA-256.
+
 The repository contains no AndroZoo API key, OAuth secret, rclone token, APK,
 or raw source archive. Access remains subject to AndroZoo's terms.

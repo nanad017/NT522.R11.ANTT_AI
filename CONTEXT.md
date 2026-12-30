@@ -8,4 +8,6 @@ Hai lượt Hard Consistent đã khóa trên B2 và GAT đều trượt biên PR
 
 Huấn luyện và benchmark GNN chạy trên Kaggle private T4 ×2. Tác vụ nhẹ chạy trong Conda `apk`. Giữ checkpoint đầy đủ từng epoch. Dataset và artifact nặng nằm trên ORICO hoặc Kaggle private. Tài khoản gửi cần quyền đọc đúng input private. [Cấu trúc](docs/REPOSITORY_LAYOUT.md) · [Tái lập](docs/MODELING_QUICKSTART.md) · [Trạng thái và đường dẫn artifact](CONTINUE.md).
 
+Bản lưu đầy đủ để dựng lại dự án trên máy khác gồm Git, release checkpoint và [release artifacts](https://github.com/nanad017/NT522.R11.ANTT_AI/releases/tag/artifacts-2026-12-30). Bắt đầu từ [hướng dẫn khôi phục](docs/RESTORE.md).
+
 Tải bản lưu checkpoint ngày 20/12/2026 theo model, seed, epoch hoặc exact ref. [GitHub Releases](https://github.com/nanad017/NT522.R11.ANTT_AI/releases/tag/checkpoints-2026-12-20).

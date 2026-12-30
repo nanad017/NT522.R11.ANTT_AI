@@ -1,8 +1,12 @@
 # Bàn giao apkdetect
 
-Cập nhật 20/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda env `apk`.
+Cập nhật 30/12/2026 (UTC+7), nhánh `experiment/apk-explainability`, Conda env `apk`.
 
 Đọc trước: [CONTEXT.md](CONTEXT.md) · [Giao thức XAI v2 cho GNN](docs/RESEARCH_GAP_AND_XAI_V2.md) · [LESSON.md](LESSON.md) · [LESSON_OP.md](LESSON_OP.md) · [Khảo cứu metric](docs/research/gnn-xai-evaluation.md) · [Khảo cứu baseline giải thích](docs/research/gnn-explainable-baselines.md).
+
+## 30/12/2026 — bản lưu đầy đủ
+
+[Release artifacts](https://github.com/nanad017/NT522.R11.ANTT_AI/releases/tag/artifacts-2026-12-30) chứa mọi file từng ở `ORICO/apkdetect` ngoài trọng số đã có trong release checkpoint: báo cáo XAI, prediction, notebook, biên nhận, log, collector và dataset đã xử lý. 14.180 tệp trọng số và metadata trên đĩa đều có trong release checkpoint theo SHA-256. Trên máy mới, làm theo [hướng dẫn khôi phục](docs/RESTORE.md) rồi đặt `K=<thư mục khôi phục>/kaggle`. Hai archive APK gốc `test-2024-malware` và `test-2026-malware` trên Drive đã trả về 404, chỉ tải lại được từ AndroZoo.
 
 ## 24/12/2026 — mất account Kaggle
 
