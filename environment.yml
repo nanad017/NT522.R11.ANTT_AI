@@ -1,0 +1,10 @@
+# conda env create -f environment.yml && conda activate apk && pip install --no-deps -e .
+name: apk
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.16
+  - pip
+  - zstd
+  - pip:
+      - -r requirements-lock.txt

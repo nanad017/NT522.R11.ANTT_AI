@@ -24,6 +24,8 @@ dependencies = [
 classical = ["scikit-learn==1.9.1", "skops==0.13.0", "xgboost==3.4.1"]
 gnn = ["safetensors==0.6.2", "torch==2.12.1", "torch-geometric==2.8.0"]
 anakin = ["gensim==4.4.0"]
+analysis = ["matplotlib==3.11.2", "pandas==3.1.2", "threadpoolctl==3.8.0"]
+kaggle = ["kaggle==2.2.5"]
 dev = ["pytest>=8.4,<9", "pytest-cov>=7,<8", "ruff>=0.14,<1"]
 
 [project.scripts]

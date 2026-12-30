@@ -1,5 +1,7 @@
 # Reproducibility
 
+Bắt đầu trên máy mới bằng [hướng dẫn khôi phục](RESTORE.md).
+
 1. Kiểm tra checksum nguồn theo `data/raw/source-checksums.sha256` nếu cần tải
    và trích xuất lại APK.
 2. Kiểm tra artifact đã xử lý bằng `python scripts/verify_dataset.py
