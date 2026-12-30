@@ -5,11 +5,11 @@ description: Resume apkdetect work from the last handoff: find open Kaggle kerne
 
 # Nối phiên apkdetect
 
-Nguồn sự thật cho trạng thái là [CONTINUE.md](../../../CONTINUE.md) (exact ref, đường dẫn đầu ra, lệnh tái lập bảng) cùng registry chung `~/project/experiment/.agents/skills/kaggle-push/scripts/kernel_registry.py`. Mỗi lần nối phiên, đi đủ các bước sau theo thứ tự.
+Nguồn sự thật cho trạng thái là [CONTINUE.md](../../../CONTINUE.md) (exact ref, đường dẫn đầu ra, lệnh tái lập bảng) cùng registry chung [kernel_registry.py](../apkdetect-kaggle-push/scripts/kernel_registry.py). Mỗi lần nối phiên, đi đủ các bước sau theo thứ tự.
 
 1. **Đọc bàn giao.** Đọc `CONTEXT.md`, `CONTINUE.md`, `LESSON.md` và `LESSON_OP.md`. Bước xong khi đã có danh sách exact ref chưa thu và việc tiếp theo đang dở.
 2. **Kiểm kê kernel.** Chạy `kernel_registry.py active --refresh` để lấy trạng thái ref của dự án `apkdetect`; ref ngoài registry thì tra bằng `status <exact>`. Không quét hàng loạt, vì Kaggle sẽ throttle và trả 404 cho mọi kernel. Bước xong khi mỗi ref trong `CONTINUE.md` có trạng thái mới.
-3. **Thu.** Chạy `conda run -n apk python /run/media/odixe/ORICO/apkdetect/kaggle/collect_xai_v2.py [tên]`. Ref mới phải nằm trong `REFS` của collector. Collector truyền exact ref `owner/slug/version` khi tải và thu cả `COMPLETE`, `ERROR` và `CANCEL_ACKNOWLEDGED`, vì kernel bị cắt vẫn giữ các seed đã xong.
+3. **Thu.** Chạy `kaggle.sh collect <tên>` của [skill push](../apkdetect-kaggle-push/SKILL.md). Ref mới phải nằm trong `kernel_refs.json`. Collector truyền exact ref `owner/slug/version` khi tải và thu cả `COMPLETE`, `ERROR` và `CANCEL_ACKNOWLEDGED`, vì kernel bị cắt vẫn giữ các seed đã xong.
 4. **Kiểm toán theo seed.** Với mỗi `<model>/seed_<seed>/` cần có `checkpoints/checkpoint.safetensors`, `checkpoints/checkpoint.json`, `fit.json` và `metrics/predictions.parquet`. Trong `xai_v2/` cần `<model>-<seed>-validation-v2.json` (584 dòng) và `<model>-<seed>-test-v2.json` (903 dòng). Đọc file theo seed, không đọc file tổng hợp. Khi kernel báo `ERROR`, tìm nguyên nhân gốc trong log `.log` (dạng JSON, nối các trường `data`). Bước xong khi mỗi seed được ghi là đủ hoặc thiếu kèm lý do.
 5. **Chấm bù seed thiếu báo cáo XAI** (chỉ khi seed có checkpoint nhưng thiếu `*-v2.json`):
    1. Stage notebook bằng `scripts/stage_xai_rescore.py`, dùng `--code-from` là notebook huấn luyện gốc của mô hình đó để giữ nguyên mã và cấu hình chấm. Xem `--help` của script.

@@ -14,7 +14,7 @@ for model in "${models[@]}"; do
     exact=$(<"$K/fpr-17/$model.accepted")
     folder="$K/xai-v2-collected/fpr17-$model/v${exact##*/}"
     roots+=("$folder/apkdetect")
-    python "$K/fpr-17/audit.py" "fpr17-$model"
+    python scripts/run_artifact_audit.py "$K" fpr-17 "fpr17-$model"
 done
 mkdir -p "$out"
 python - "$K" "$out" <<'PY'

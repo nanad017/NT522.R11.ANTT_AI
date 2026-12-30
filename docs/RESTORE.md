@@ -43,12 +43,43 @@ Script tải từng gói, kiểm tra SHA-256, ghi file rồi xóa gói. Lượt 
 
 ## 3. Dựng lại bảng
 
-Tài liệu cũ ghi `K=/run/media/odixe/ORICO/apkdetect/kaggle`. Trên máy mới đặt `K="$R/kaggle"` rồi chạy các lệnh trong [REPRODUCIBILITY.md](REPRODUCIBILITY.md) và [MODELING_QUICKSTART.md](MODELING_QUICKSTART.md). Mọi script dựng bảng nhận `$K` làm tham số. Collector và script cũ trong `$K/*.py` có đường dẫn ghi cứng, cần sửa trước khi chạy lại.
+Tài liệu cũ ghi `K=/run/media/odixe/ORICO/apkdetect/kaggle`. Trên máy mới đặt `K="$R/kaggle"` rồi chạy các lệnh trong [REPRODUCIBILITY.md](REPRODUCIBILITY.md) và [MODELING_QUICKSTART.md](MODELING_QUICKSTART.md). Mọi script dựng bảng nhận `$K` làm tham số. Các `audit.py` đã lưu trong `$K` ghi cứng đường dẫn ORICO; chạy chúng qua `scripts/run_artifact_audit.py`. Script khác trong `$K/*.py` chỉ để tham khảo.
+
+## 4. Skill và Kaggle
+
+Skill của dự án nằm sẵn trong [.agents/skills/](../.agents/skills/), clone xong là có. Không cần repo `experiment`.
+
+| Skill | Dùng khi |
+| --- | --- |
+| `apkdetect-resume` | Nối phiên, kiểm tra và thu kernel |
+| `apkdetect-data`, `apkdetect-xai` | Chuẩn bị dữ liệu, chấm giải thích |
+| `apkdetect-kaggle` | Chuẩn bị notebook |
+| `apkdetect-kaggle-push`, `apkdetect-kaggle-cancel` | Gửi, theo dõi, thu và hủy kernel |
+
+Codex đọc trực tiếp `.agents/skills/`. Với Claude Code, tạo liên kết một lần:
+
+```bash
+mkdir -p .claude && ln -sfn ../.agents/skills .claude/skills
+```
+
+Chỉ khi cần gửi hoặc thu notebook, cài thêm token Kaggle. Chạy trên Linux, macOS hoặc WSL.
+
+```bash
+install -d -m 700 ~/.kaggle/accounts
+install -m 600 /dev/stdin ~/.kaggle/accounts/<username>.mcp-token    # dán token KGAT_..., Enter, Ctrl-D
+export APKDETECT_ROOT="$R"
+S=.agents/skills/apkdetect-kaggle-push/scripts
+python $S/kernel_registry.py backfill --owner <username>             # nhận kernel đang chạy vào registry mới
+$S/kaggle.sh slots <username>
+```
+
+Khóa và registry nằm ở `~/.kaggle`, mỗi máy một bản. Khi đổi máy, chạy lại `backfill` và chỉ gửi từ một máy cho mỗi tài khoản.
+
+Skill ngoài repo, không cần để tái lập kết quả: bộ skill Canva (sửa slide) và plugin `drawio` (sửa sơ đồ trong `report/diagrams/`).
 
 ## Phần không nằm trong Git hoặc Release
 
 - **APK gốc.** Điều khoản AndroZoo không cho phát hành lại. Tải theo SHA-256 trong [final-manifest.csv](../data/raw/final-manifest.csv) theo [hướng dẫn](../data/raw/download-instructions.md). Kiểm tra ngày 30/12/2026: 14/16 archive riêng trên Drive còn truy cập được. `test-2024-malware` và `test-2026-malware` trả về 404, chỉ còn cách tải lại từ AndroZoo. Chỉ cần APK gốc khi trích xuất lại feature.
 - **Token Kaggle** (`~/.kaggle`) và quyền đọc dataset private của `minhgia2026`. Chỉ cần khi gửi notebook mới.
-- **Guard gửi Kaggle** ở repo riêng `odixe06/experiment`. Chỉ cần khi gửi notebook mới.
 - **Skill Canva** ở `~/Tools/canva-skills`. Chỉ cần khi sửa slide.
 - Huấn luyện lại trên GPU khác có thể lệch nhỏ về số học. Để tái lập đúng số đã báo cáo, dùng checkpoint và prediction đã lưu.
