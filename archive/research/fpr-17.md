@@ -8,7 +8,7 @@
 | Cặp ngẫu nhiên | gcn_fpr_random_single | gcn_fpr_random_double | gcn_fpr_random_consistent |
 | Mẫu âm khó | gcn_fpr_hard_single | gcn_fpr_hard_double | gcn_fpr_hard_consistent |
 
-Đối chứng bổ sung cho sqrt dùng thiết kế 2 × 2 có sẵn B2, B3 và các bản gcn_s02_sqrt, gcn_s035_sqrt. Dùng báo cáo validation và dự đoán gốc, không chọn theo test. [Nguồn](../REFERENCES.md) · [Mã loss](../../src/android_models/training/fpr_fixed.py) · [Nhất quán node](node-17.md).
+Đối chứng bổ sung cho sqrt dùng thiết kế 2 × 2 có sẵn B2, B3 và các bản gcn_s02_sqrt, gcn_s035_sqrt. Dùng báo cáo validation và dự đoán gốc, không chọn theo test. [Nguồn](../../docs/REFERENCES.md) · [Mã loss](../../src/android_models/training/fpr_fixed.py) · [Nhất quán node](node-17.md).
 
 ## Cách lấy cặp
 
@@ -18,7 +18,7 @@ Tại mỗi bước được chọn, tính lại hai logit riêng với trọng 
 
 ## Đối chiếu
 
-So mẫu khó với ngẫu nhiên cùng cột để tách tác động chọn âm, ngẫu nhiên với không xếp hạng để đo tác động thêm cặp. So hai lượt BCE với một lượt để đo hiệu ứng số lượt, nhất quán với hai lượt BCE để đo đóng góp của phạt node. Đo tương tác bằng chênh lệch của hai chênh lệch. Chỉ so sánh khi đủ ba seed và cùng cohort. Báo CI ghép cặp theo APK cho PR-AUC và XAI. Đọc cùng TPR, FPR và TP/FP tại max-F1 và các trần validation 1/3/5%, gồm nhóm có mã. Báo logit riêng để phát hiện xác suất bão hòa. Validation có 21 malware có mã nên phải báo bất định. Đánh giá thăm dò nhiều so sánh, chưa xác nhận tính khái quát. [Tiêu chí lựa chọn](directions.md).
+So mẫu khó với ngẫu nhiên cùng cột để tách tác động chọn âm, ngẫu nhiên với không xếp hạng để đo tác động thêm cặp. So hai lượt BCE với một lượt để đo hiệu ứng số lượt, nhất quán với hai lượt BCE để đo đóng góp của phạt node. Đo tương tác bằng chênh lệch của hai chênh lệch. Chỉ so sánh khi đủ ba seed và cùng cohort. Báo CI ghép cặp theo APK cho PR-AUC và XAI. Đọc cùng TPR, FPR và TP/FP tại max-F1 và các trần validation 1/3/5%, gồm nhóm có mã. Báo logit riêng để phát hiện xác suất bão hòa. Validation có 21 malware có mã nên phải báo bất định. Đánh giá thăm dò nhiều so sánh, chưa xác nhận tính khái quát. [Tiêu chí lựa chọn](../../docs/research/directions.md).
 
 ## Điều kiện cân bằng theo yêu cầu của chủ dự án
 
@@ -32,24 +32,24 @@ Detection và explainability cùng quyết định lựa chọn. Recall là đi�
 
 ## Đối chiếu trước với các cấu hình đã có
 
-[Validation của 4 cấu hình](../../results/fpr-17/sqrt/summary.csv) · [So XAI với B2](../../results/fpr-17/sqrt/paired-xai-vs-b2.csv) · [Recall tại cùng trần FPR](../../results/fpr-17/sqrt/paired-rates-vs-b2.csv) · [Tương tác](../../results/fpr-17/sqrt/interactions.csv).
+[Validation của 4 cấu hình](../results/fpr-17/sqrt/summary.csv) · [So XAI với B2](../results/fpr-17/sqrt/paired-xai-vs-b2.csv) · [Recall tại cùng trần FPR](../results/fpr-17/sqrt/paired-rates-vs-b2.csv) · [Tương tác](../results/fpr-17/sqrt/interactions.csv).
 
 B3 + sqrt so với B2 có ΔPR-AUC −0,0040, CI 95% [−0,0068, −0,0013], đạt biên không thua kém 0,01. Bốn chỉ số chính XAI đều tăng trên toàn validation. Trong 311 APK có mã, T1 ΔC và T2 κ@10 tăng, nhưng T1 κ@3 giảm từ 0,4800 xuống 0,3859 và T2 ΔC giảm từ 0,4159 xuống 0,3596. Trần FPR toàn tập 3% cho TPR nhóm có mã 12,70% so với 14,29% của B2, chênh lệch −1,59 điểm phần trăm, CI 95% [−9,52, +3,17]. Chưa đủ bằng chứng cải thiện recall. Chỉ dùng làm đối chứng.
 
 Tái lập trước khi có kernel mới trong Conda apk từ gốc repo.
 
 ```bash
-PYTHONPATH=src python scripts/report_fpr_ablation.py "$K" --sqrt-only --output results/fpr-17/sqrt
-PYTHONPATH=src python scripts/report_balanced_validation.py "$K" results/fpr-17/sqrt
+PYTHONPATH=src python scripts/report_fpr_ablation.py "$K" --sqrt-only --output archive/results/fpr-17/sqrt
+PYTHONPATH=src python scripts/report_balanced_validation.py "$K" archive/results/fpr-17/sqrt
 ```
 
 Sau khi đủ sáu kernel FPR-17 và hai kernel Node-17, dùng `bash scripts/rebuild_fpr_validation.sh "$K"` để kiểm toán và so sánh toàn bộ 12 cấu hình. Chín ô chính và bốn ô sqrt dùng chung B2. GCN là mốc kiểm tra PR-AUC bổ sung.
 
 ## Kết quả epoch 16 ngày 17/12
 
-[12 cấu hình](../../results/fpr-17/final/summary.csv), 584 APK validation, ba seed. Chạy hai lệnh trên với output results/fpr-17/final và bỏ --sqrt-only.
+[12 cấu hình](../results/fpr-17/final/summary.csv), 584 APK validation, ba seed. Chạy hai lệnh trên với output archive/results/fpr-17/final và bỏ --sqrt-only.
 
-Ưu tiên kiểm chứng gcn_fpr_hard_consistent, giữ B2 làm mốc. [ΔPR-AUC](../../results/fpr-17/final/paired-pr-auc.csv) −0,00373, cận dưới 95% −0,00908 so B2 và −0,0093 [so GCN](../../results/fpr-17/final/pr-auc-vs-gcn.csv), đạt biên −0,01. [Bốn metric XAI](../../results/fpr-17/final/paired-xai-vs-b2.csv) tăng trên cả hai nhóm phân tích. [Recall nhóm có mã](../../results/fpr-17/final/paired-rates-vs-b2.csv) tăng 3,17 điểm tại trần toàn tập 3%, CI 95% [−3,17, +9,52]. Theo seed, TP thay đổi +3/0/−1 trên 21 malware có mã, FP packed/stub đổi từ 0/1/2 thành 1/2/2 trên 10 mẫu lành. Tại trần 5% recall có mã giảm 1,59 điểm. Chưa chốt ngưỡng hoặc thay B2. Hard_single là đối chứng recall, giảm T1 κ@3 và T2 ΔC nhóm có mã.
+Ưu tiên kiểm chứng gcn_fpr_hard_consistent, giữ B2 làm mốc. [ΔPR-AUC](../results/fpr-17/final/paired-pr-auc.csv) −0,00373, cận dưới 95% −0,00908 so B2 và −0,0093 [so GCN](../results/fpr-17/final/pr-auc-vs-gcn.csv), đạt biên −0,01. [Bốn metric XAI](../results/fpr-17/final/paired-xai-vs-b2.csv) tăng trên cả hai nhóm phân tích. [Recall nhóm có mã](../results/fpr-17/final/paired-rates-vs-b2.csv) tăng 3,17 điểm tại trần toàn tập 3%, CI 95% [−3,17, +9,52]. Theo seed, TP thay đổi +3/0/−1 trên 21 malware có mã, FP packed/stub đổi từ 0/1/2 thành 1/2/2 trên 10 mẫu lành. Tại trần 5% recall có mã giảm 1,59 điểm. Chưa chốt ngưỡng hoặc thay B2. Hard_single là đối chứng recall, giảm T1 κ@3 và T2 ΔC nhóm có mã.
 
 ## Kiểm chứng đã khóa trước khi mở test
 
@@ -59,6 +59,6 @@ Chọn duy nhất gcn_fpr_hard_consistent epoch 16, ba seed 13/42/2026. Giữ B2
 
 ## Đường cong validation đủ 16 epoch ngày 18/12
 
-Sáu kernel repair17 chấm bù 110 báo cáo trung gian. Cả sáu đều COMPLETE, mỗi báo cáo đạt `scripts/audit_validation_repair.py`. Lệnh `bash scripts/rebuild_fpr_validation.sh "$K"` sinh [288 dòng kiểm toán](../../results/fpr-17/final/audit.csv) và [96 tổ hợp model × epoch](../../results/fpr-17/final/epochs/validation-by-epoch.csv), đủ ba seed cho cả detection lẫn XAI. Các bảng epoch 16 trùng từng byte với bản ngày 17/12, nên kết luận ở trên không đổi.
+Sáu kernel repair17 chấm bù 110 báo cáo trung gian. Cả sáu đều COMPLETE, mỗi báo cáo đạt `scripts/audit_validation_repair.py`. Lệnh `bash scripts/rebuild_fpr_validation.sh "$K"` sinh [288 dòng kiểm toán](../results/fpr-17/final/audit.csv) và [96 tổ hợp model × epoch](../results/fpr-17/final/epochs/validation-by-epoch.csv), đủ ba seed cho cả detection lẫn XAI. Các bảng epoch 16 trùng từng byte với bản ngày 17/12, nên kết luận ở trên không đổi.
 
 Mô tả, không dùng để chọn epoch: Hard Consistent có T1 ΔC tăng từ 0,2121 ở epoch 1 lên 0,2952 ở epoch 16. T2 ΔC cao nhất 0,4749 ở epoch 2 rồi còn 0,3694 ở epoch 16. Ba cấu hình single có T1 κ@3 giảm dần, chẳng hạn hard_single giảm từ 0,4783 xuống 0,2041. Công thức vẫn giữ checkpoint epoch 16.

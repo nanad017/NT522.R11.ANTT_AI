@@ -27,7 +27,7 @@ Ngày 16/12 đã kiểm tra [11 báo cáo v3](../../results/evidence-16/cost-v3-
 
 Theo quyết định của chủ dự án, vẫn đo latency và RAM nhưng tạm bỏ efficiency khỏi tiêu chí xếp hạng, xét đạt và lựa chọn phương pháp. Chi phí không dùng để phân xử khi bằng điểm. Các job training vẫn lưu runtime và đỉnh VRAM theo epoch.
 
-Riêng vòng này dùng 584 APK validation của 12 cấu hình trong [ma trận FPR-17](fpr-17.md), mỗi cấu hình ba seed, checkpoint cuối. Một phiên Kaggle T4 ×2 dùng CPU hai luồng, batch 1, warm-up tám APK, lấy trung vị ba lượt mỗi APK từ FCG trong RAM đến nhãn. Lưu p95 latency, p95 nhóm có mã và peak RSS. Tách khỏi bảng 903 APK test. Đối chiếu SHA, nhãn, năm, quyết định và sai số điểm với dự đoán đã lưu. Nếu kiểm toán không đạt, giữ số đo thô để chẩn đoán, không dùng để xếp hạng.
+Riêng vòng này dùng 584 APK validation của 12 cấu hình trong [ma trận FPR-17](../../archive/research/fpr-17.md), mỗi cấu hình ba seed, checkpoint cuối. Một phiên Kaggle T4 ×2 dùng CPU hai luồng, batch 1, warm-up tám APK, lấy trung vị ba lượt mỗi APK từ FCG trong RAM đến nhãn. Lưu p95 latency, p95 nhóm có mã và peak RSS. Tách khỏi bảng 903 APK test. Đối chiếu SHA, nhãn, năm, quyết định và sai số điểm với dự đoán đã lưu. Nếu kiểm toán không đạt, giữ số đo thô để chẩn đoán, không dùng để xếp hạng.
 
 Đợt đo trước cedar-hill/1 ngày 17/12 có [18 lượt chẩn đoán](../../results/cost-17-early/diagnostics.csv). [Năm quyết định đổi nhãn](../../results/cost-17-early/differences.csv) đều có xác suất gốc bằng đúng ngưỡng. [Bảng đạt kiểm toán](../../results/cost-17-early/DETECTOR_COST.md) chỉ gồm B3 và FPR hard_single. Không gộp với phiên đủ 12 cấu hình.
 

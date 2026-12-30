@@ -33,7 +33,7 @@ class CommonGNN(nn.Module):
         add_self_loops: bool = True,
     ) -> None:
         super().__init__()
-        if kind not in {"gcn", "gat", "graphsage", "gin", "gine"}:
+        if kind not in {"gcn", "gat", "graphsage", "gin", "gin_mean", "gine"}:
             raise ContractError(f"unsupported common GNN kind: {kind}")
         if layers < 1:
             raise ContractError("GNN must have at least one message-passing layer")
@@ -71,7 +71,7 @@ class CommonGNN(nn.Module):
                 conv = (
                     GINEConv(mlp, train_eps=train_eps, edge_dim=edge_dim)
                     if kind == "gine"
-                    else GINConv(mlp, train_eps=train_eps)
+                    else GINConv(mlp, train_eps=train_eps, aggr="mean" if kind == "gin_mean" else "add")
                 )
             self.convs.append(conv)
             self.norms.append(nn.LayerNorm(hidden_dim))
@@ -89,7 +89,7 @@ class CommonGNN(nn.Module):
         edge_index: torch.Tensor,
         edge_attr: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        if self.kind == "gin" and edge_attr is not None:
+        if self.kind in {"gin", "gin_mean"} and edge_attr is not None:
             raise ContractError("standard GIN does not accept edge_attr; use GINE")
         for conv, norm in zip(self.convs, self.norms, strict=True):
             if self.kind == "gine":

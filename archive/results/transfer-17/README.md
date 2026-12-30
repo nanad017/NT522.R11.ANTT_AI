@@ -2,7 +2,7 @@
 
 **Tác động của loss phụ thuộc vào backbone.** Phạt nhất quán node tăng cả bốn chỉ số XAI trên GAT và GraphSAGE, nhưng làm giảm phần lớn các chỉ số trên GIN và GINE. Với GCN, chỉ số T1 ΔC tăng mạnh còn T1 κ@3 và T2 ΔC giảm. Xếp hạng mẫu âm khó không cho mức tăng ổn định trên bất kỳ backbone nào. Chỉ một cấu hình vừa tăng cả bốn chỉ số XAI vừa đạt biên PR-AUC 0,01: GAT Hard Consistent.
 
-Đánh giá trên 584 APK validation, gồm 284 malware, trong đó 21 malware có mã. Lấy trung bình ba seed 13, 42, 2026 ở epoch 16. Kiểm toán đạt 90/90 lượt, gồm 15 baseline và 75 lượt mới. Không dùng test. Đây là phân tích thăm dò với 40 phép so sánh và chưa hiệu chỉnh đa so sánh. Validation bị shortcut "pack" chi phối nên PR-AUC nằm sát trần (xem [bài học 6](../../LESSON.md)).
+Đánh giá trên 584 APK validation, gồm 284 malware, trong đó 21 malware có mã. Lấy trung bình ba seed 13, 42, 2026 ở epoch 16. Kiểm toán đạt 90/90 lượt, gồm 15 baseline và 75 lượt mới. Không dùng test. Đây là phân tích thăm dò với 40 phép so sánh và chưa hiệu chỉnh đa so sánh. Validation bị shortcut "pack" chi phối nên PR-AUC nằm sát trần (xem [bài học 6](../../../LESSON.md)).
 
 [Bảng tổng hợp](summary.csv) · [XAI và CI ghép cặp](leaderboard_v2.md) · [PR-AUC ghép cặp](paired-pr-auc.csv) · [XAI theo nhóm](paired-xai.csv) · [Recall tại trần FPR](paired-rates.csv) · [Danh sách 75 lượt](jobs.csv)
 
@@ -29,7 +29,7 @@ GAT Consistent và hai biến thể GraphSAGE cũng tăng ba đến bốn chỉ 
 ## Giới hạn
 
 - Hệ số 0,1 và 0,05 được giữ từ FPR-17 trên B2, chưa điều chỉnh cho từng backbone.
-- Mức tăng XAI trên toàn tập và mức giảm recall có mã lặp lại mẫu hình Hard Consistent trên B2, vốn thua B2 trên test ([bài học 43](../../LESSON.md)).
+- Mức tăng XAI trên toàn tập và mức giảm recall có mã lặp lại mẫu hình Hard Consistent trên B2, vốn thua B2 trên test ([bài học 43](../../../LESSON.md)).
 - Muốn khẳng định cần cohort độc lập hoặc một lượt test đã khóa trước. Lượt test này phải được chủ dự án phê duyệt.
 
 ## Tái lập
@@ -38,6 +38,6 @@ GAT Consistent và hai biến thể GraphSAGE cũng tăng ba đến bốn chỉ 
 export PYTHONPATH="$PWD/src:$PWD/scripts"
 K=/run/media/odixe/ORICO/apkdetect/kaggle
 python scripts/audit_transfer.py "$K"
-python scripts/audit_transfer.py "$K" $(tail -n +2 results/transfer-17/jobs.csv | cut -d, -f1 | sort -u)
+python scripts/audit_transfer.py "$K" $(tail -n +2 archive/results/transfer-17/jobs.csv | cut -d, -f1 | sort -u)
 python scripts/report_transfer.py "$K"   # TRANSFER_PANEL 30 40
 ```

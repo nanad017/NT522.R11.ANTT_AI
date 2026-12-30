@@ -17,15 +17,15 @@ Validation có 21 malware có mã trong 284 malware, test có 209 trong 416. B2 
 | B2 + DRO + memory max-F1 | 68,99% | 18,62% | 0,7139 |
 | XGBoost max-F1, baseline detection | 52,00% | 2,12% | 0,8576 |
 
-Trung bình ba seed 13, 42, 2026. [Detection](../../results/recall-16/DETECTION.md) · [10 baseline](../../results/detection-rates/tpr-budget.csv) · [16 biến thể](../../results/detection-rates/research-budget.csv) · [Kiểm tra bão hòa](../../results/detection-rates/logit-budget.csv). Mỗi ngưỡng khóa riêng theo seed trên validation. Với xác suất bão hòa, ngưỡng trần có thể vượt 1. Giữ bảng logit riêng. Các số test đã xem chỉ có giá trị thăm dò.
+Trung bình ba seed 13, 42, 2026. [Detection](../../archive/results/recall-16/DETECTION.md) · [10 baseline](../../results/detection-rates/tpr-budget.csv) · [16 biến thể](../../results/detection-rates/research-budget.csv) · [Kiểm tra bão hòa](../../results/detection-rates/logit-budget.csv). Mỗi ngưỡng khóa riêng theo seed trên validation. Với xác suất bão hòa, ngưỡng trần có thể vượt 1. Giữ bảng logit riêng. Các số test đã xem chỉ có giá trị thăm dò.
 
-Trên [ROC test của nhóm có mã](../../results/recall-16/roc-diagnostic.csv), tại FPR thực nghiệm ≤ 3%, B2 đạt TPR 8,3%, B2 + sqrt 12,3%, Random Forest 20,7%. Đây là chẩn đoán sau khi đã biết nhãn, không dùng ngưỡng này để triển khai. Khoảng cách gợi ý kiểm tra khả năng xếp hạng riêng của GNN trên nhóm có mã. ML chỉ dùng đối chiếu detection.
+Trên [ROC test của nhóm có mã](../../archive/results/recall-16/roc-diagnostic.csv), tại FPR thực nghiệm ≤ 3%, B2 đạt TPR 8,3%, B2 + sqrt 12,3%, Random Forest 20,7%. Đây là chẩn đoán sau khi đã biết nhãn, không dùng ngưỡng này để triển khai. Khoảng cách gợi ý kiểm tra khả năng xếp hạng riêng của GNN trên nhóm có mã. ML chỉ dùng đối chiếu detection.
 
-## Ba lựa chọn
+## Các phép thử đã khép lại
 
-1. **Cải thiện xếp hạng ở FPR thấp.** Giữ encoder, readout, nhánh concept α = 0,20 và BCE của B2. Thử phạt các cặp malware có mã bị xếp thấp hơn mẫu lành điểm cao. Dùng điểm train của epoch trước để chọn mẫu âm khó, tính lại cả hai logit với trọng số hiện tại. So sánh B2, lấy cặp ngẫu nhiên và lấy mẫu âm khó cùng số cặp, cùng số bước cập nhật. Theo dõi số cặp thực sự đóng góp, độ bão hòa và FP ở cả hai nhóm. Cách chọn mẫu lấy cảm hứng từ [partial AUC và RankNet](../REFERENCES.md). [FPR-17](fpr-17.md) đã có kết quả ablation ở epoch cuối. Mẫu âm ngoại lệ có thể chi phối gradient. Không dùng nhãn test để chọn cặp hay ngưỡng.
-2. **Ưu tiên XAI và detection đã đo.** B3 + sqrt cải thiện trung bình cả bốn metric XAI so với B2 và đạt tiêu chí không thua kém GCN về PR-AUC. Qua ba seed chỉ thêm ròng 1 TP và 12 FP so với B2. Tuy nhiên, [validation theo nhóm](fpr-17.md) phát hiện giảm T1 κ@3 và T2 ΔC trên APK có mã. Giữ làm đối chứng. [Bảng XAI](../../results/recall-16/leaderboard_v2.md).
-3. **Ưu tiên ổn định node.** [Thử nghiệm hai lượt dropout](node-17.md) đã đánh giá trên validation với đối chứng cùng chi phí. Kiểm tra ΔC, κ@10 và độ tập trung và đối chiếu với các cấu hình kết hợp trong FPR-17. Chưa có bằng chứng cải thiện TPR.
+- Hard Consistent trên B2 và GAT tăng XAI nhưng không đạt biên PR-AUC trên test đã khóa. [B2](../../results/locked-17/README.md) · [GAT](../../archive/results/locked-gat-18/README.md).
+- GraphSAGE với phạt node nhẹ đạt tiêu chí trên toàn validation. Cả bốn chỉ số XAI đều giảm so với B2 ở nhóm có mã. [HardCons-18](../../archive/results/hardcons-18/README.md).
+- Late B2 giữ biên PR-AUC nhưng giảm hai chỉ số tầng node và chưa tăng recall. [Late B2](../../archive/results/late-b2-20/README.md).
 
 ## Quy tắc so sánh chung
 

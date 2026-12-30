@@ -94,7 +94,7 @@ def paired(view, models, contrasts, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kaggle", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("results/transfer-17"))
+    parser.add_argument("--output", type=Path, default=Path("archive/results/transfer-17"))
     parser.add_argument("--backbones", nargs="+", choices=BACKBONES, default=list(BACKBONES),
                         help="Subset for smoke checks only; the published panel uses all five")
     args = parser.parse_args()

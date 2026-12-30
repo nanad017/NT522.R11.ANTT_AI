@@ -23,7 +23,7 @@ def baseline(k, model, seed):
 
 
 def collected(k, model, seed):
-    with Path("results/transfer-17/jobs.csv").open() as stream:
+    with Path("archive/results/transfer-17/jobs.csv").open() as stream:
         (row,) = (
             r for r in csv.DictReader(stream) if r["model"] == model and int(r["seed"]) == seed
         )

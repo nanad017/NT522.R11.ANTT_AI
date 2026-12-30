@@ -15,9 +15,9 @@ PYTHONPATH=src python scripts/audit_fixed_artifacts.py "$K"
 
 ## Huấn luyện và đánh giá
 
-Dùng [cấu hình cố định](../configs/models/fixed_epoch.yaml), 16 epoch, ba seed 13, 42 và 2026. Dựng notebook bằng [stage_fixed_epoch_kernel.py](../scripts/stage_fixed_epoch_kernel.py). Dùng [guard Kaggle](../.agents/skills/apkdetect-kaggle-push/SKILL.md) để gửi private T4 ×2. Lưu trọng số, cấu hình và metadata kiến trúc từng epoch và cuối. Khóa ngưỡng max-F1 trên validation. [Node-17](research/node-17.md) chỉ dự đoán train và validation. Không dùng test để chọn cấu hình.
+Dùng [cấu hình cố định](../configs/models/fixed_epoch.yaml), 16 epoch, ba seed 13, 42 và 2026. Dựng notebook bằng [stage_fixed_epoch_kernel.py](../scripts/stage_fixed_epoch_kernel.py). Dùng [guard Kaggle](../.agents/skills/apkdetect-kaggle-push/SKILL.md) để gửi private T4 ×2. Lưu trọng số, cấu hình và metadata kiến trúc từng epoch và cuối. Khóa ngưỡng max-F1 trên validation. [Node-17](../archive/research/node-17.md) chỉ dự đoán train và validation. Không dùng test để chọn cấu hình.
 
-Thu theo [exact ref và collector](../.agents/skills/apkdetect-resume/SKILL.md). Sau kiểm toán, dùng `bash scripts/rebuild_bounded.sh "$K" --recall` cho [Recall-16](research/recall-16.md). Chỉ chạy `bash scripts/rebuild_node_validation.sh "$K"` khi có cả hai kernel node và đủ seed. Báo cáo validation tách khỏi test.
+Thu theo [exact ref và collector](../.agents/skills/apkdetect-resume/SKILL.md). Sau kiểm toán, dùng `bash scripts/rebuild_bounded.sh "$K" --recall` cho [Recall-16](../archive/research/recall-16-protocol.md). Chỉ chạy `bash scripts/rebuild_node_validation.sh "$K"` khi có cả hai kernel node và đủ seed. Báo cáo validation tách khỏi test.
 
 ## Tái lập vòng 17
 
@@ -25,8 +25,8 @@ Dùng K ở trên. Để tái lập bảng epoch cuối từ tám kernel gốc c
 
 ```bash
 export PYTHONPATH="$PWD/src:$PWD/scripts"
-python scripts/report_fpr_ablation.py "$K" --output results/fpr-17/final
-python scripts/report_balanced_validation.py "$K" results/fpr-17/final
+python scripts/report_fpr_ablation.py "$K" --output archive/results/fpr-17/final
+python scripts/report_balanced_validation.py "$K" archive/results/fpr-17/final
 bash scripts/rebuild_node_validation.sh "$K"
 bash scripts/rebuild_fpr_validation.sh "$K"
 bash scripts/rebuild_bounded.sh "$K" --recall --locked-test

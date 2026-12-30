@@ -1,0 +1,7 @@
+model,seed,ref,collector,gpu,order_on_gpu,overlay_sha256
+late_b2_control,13,hiulhuy/apkdetect-silver-orchard/1,resume20-silver-orchard,0,1,5d2f0c61444542fd9ec7afa8f8cd9a8b7b5c60b891d20df83284a4187235980d
+late_b2_consistent,13,hiulhuy/apkdetect-silver-orchard/1,resume20-silver-orchard,1,1,5d2f0c61444542fd9ec7afa8f8cd9a8b7b5c60b891d20df83284a4187235980d
+late_b2_control,42,hiulhuy/apkdetect-silver-orchard/1,resume20-silver-orchard,0,2,5d2f0c61444542fd9ec7afa8f8cd9a8b7b5c60b891d20df83284a4187235980d
+late_b2_consistent,42,hiulhuy/apkdetect-silver-orchard/1,resume20-silver-orchard,1,2,5d2f0c61444542fd9ec7afa8f8cd9a8b7b5c60b891d20df83284a4187235980d
+late_b2_control,2026,hiulhuy/apkdetect-silver-orchard/1,resume20-silver-orchard,0,3,5d2f0c61444542fd9ec7afa8f8cd9a8b7b5c60b891d20df83284a4187235980d
+late_b2_consistent,2026,hiulhuy/apkdetect-silver-orchard/1,resume20-silver-orchard,1,3,5d2f0c61444542fd9ec7afa8f8cd9a8b7b5c60b891d20df83284a4187235980d

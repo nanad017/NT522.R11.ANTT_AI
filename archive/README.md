@@ -2,6 +2,7 @@
 
 Mở khi cần truy vết quyết định hoặc artifact cũ. Bối cảnh và bàn giao đang dùng nằm ở [CONTEXT.md](../CONTEXT.md) và [CONTINUE.md](../CONTINUE.md).
 
+- [research/](research/README.md) và [results/](results/): thiết kế, kết luận và bảng của các vòng đã khép lại.
 - [docs/](docs/): kế hoạch extraction cũ và [đặc tả mô hình ban đầu](docs/MODEL_DETECTOR_REQUIREMENTS.md), [hướng dẫn pilot cũ](docs/MODELING_QUICKSTART.md) và hai handoff của workstation trước (cách tạo cohort, schema compact, các lượt train cũ).
 - [xai-v1/](xai-v1/README.md): benchmark XAI v1 cho ML và GNN, thay thế bởi XAI v2.
 - [xai-ml-v2/](xai-ml-v2/README.md): nhánh ML của XAI v2, dừng ngày 08/12/2026 khi dự án chỉ đánh giá giải thích của GNN.

@@ -68,10 +68,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--recall-groups", type=Path)
     args = parser.parse_args()
+    if any(j.startswith("late_b2_") for j in args.jobs) and args.xai_splits != ["validation"]:
+        parser.error("Late B2 requires --xai-splits validation")
     owner, slug = args.id.split("/")
     if re.sub(r"[^a-z0-9]+", "-", args.title.lower()).strip("-") != slug:
         raise SystemExit("title does not produce the slug (LESSON_OP: ghost refs)")
-    if any(j.startswith(("gcn_s02_", "gcn_s035_", "gcn_fpr_", "transfer_")) for j in args.jobs) and not args.epoch_source and not args.recall_groups:
+    if any(j.startswith(("gcn_s02_", "gcn_s035_", "gcn_fpr_", "transfer_", "hc18_")) for j in args.jobs) and not args.epoch_source and not args.recall_groups:
         parser.error("Recall training needs --recall-groups from build_recall_groups.py")
     b64, sha = _overlay(args.recall_groups)
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()

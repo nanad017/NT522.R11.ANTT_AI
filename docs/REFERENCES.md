@@ -105,8 +105,16 @@ Giữ encoder GCN của Kipf & Welling như vòng 1. [RankNet, Burges và cộng
 
 ## Nhất quán đóng góp node (17/12/2026)
 
-[Đề xuất nội bộ trên B2](research/bounded-residual-gcn.md) dùng hai lượt dropout để đo dao động trên cùng FCG. [Cách triển khai](research/node-17.md) mở rộng phân rã tuyến tính cục bộ của ResidualGCN sang batch và mặt nạ dropout, thêm khoảng cách L2 giữa đóng góp có dấu đã chuẩn hóa. Đối chứng hai lượt BCE tách ảnh hưởng của số lượt tính khỏi ảnh hưởng của loss. Giữ Grad×Input để so sánh ngoài phương pháp, intrinsic để kiểm tra cơ chế.
+[Đề xuất nội bộ trên B2](research/bounded-residual-gcn.md) dùng hai lượt dropout để đo dao động trên cùng FCG. [Cách triển khai](../archive/research/node-17.md) mở rộng phân rã tuyến tính cục bộ của ResidualGCN sang batch và mặt nạ dropout, thêm khoảng cách L2 giữa đóng góp có dấu đã chuẩn hóa. Đối chứng hai lượt BCE tách ảnh hưởng của số lượt tính khỏi ảnh hưởng của loss. Giữ Grad×Input để so sánh ngoài phương pháp, intrinsic để kiểm tra cơ chế.
 
 ## Xếp hạng ở vùng FPR thấp, đề xuất 17/12/2026
 
-[Zhu và cộng sự, ICML 2022](https://proceedings.mlr.press/v162/zhu22g.html) nghiên cứu tối ưu partial AUC bằng các hàm mục tiêu DRO. Dùng làm cơ sở để tập trung vào mẫu âm có điểm cao. [Thử nghiệm FPR-17](research/fpr-17.md) giữ BCE của B2 và thêm loss logistic theo cặp kiểu RankNet trên mẫu âm khó của train. Đây là xấp xỉ thăm dò, không tuyên bố tái lập thuật toán hay kết quả của bài báo. Khác Group DRO của recall-16 ở cách xác định rủi ro.
+[Zhu và cộng sự, ICML 2022](https://proceedings.mlr.press/v162/zhu22g.html) nghiên cứu tối ưu partial AUC bằng các hàm mục tiêu DRO. Dùng làm cơ sở để tập trung vào mẫu âm có điểm cao. [Thử nghiệm FPR-17](../archive/research/fpr-17.md) giữ BCE của B2 và thêm loss logistic theo cặp kiểu RankNet trên mẫu âm khó của train. Đây là xấp xỉ thăm dò, không tuyên bố tái lập thuật toán hay kết quả của bài báo. Khác Group DRO của recall-16 ở cách xác định rủi ro.
+
+## HardCons-18 và đối chứng xếp hạng (20/12/2026)
+
+[HardCons-18](../archive/research/hardcons-18.md) kế thừa loss nhất quán đóng góp node của Node-17 và lấy cặp âm khó của FPR-17. GIN mean là ablation nội bộ thay tổng láng giềng bằng trung bình trong GINConv, giữ MLP và ε học được. GAT, GraphSAGE và B2 giảm hệ số nhất quán xuống 0,01 hoặc 0,02. Để đo riêng tác dụng xếp hạng, [so sánh bổ sung](../scripts/report_hard_increment.py) ghép hai lượt dropout cùng backbone và cùng trọng số nhất quán, thay trọng số xếp hạng từ 0 lên 0,1.
+
+## Late B2 (20/12/2026)
+
+[Thử nghiệm nội bộ](../archive/results/late-b2-20/README.md) ghép B2 với hai lượt dropout và khoảng cách đóng góp node của Node-17 trong 4 epoch cuối. Mốc 12/16 là giả thuyết về thời điểm áp dụng, giữ lịch cosine và tổng ngân sách epoch. Đối chứng cùng lịch tách tác dụng của dropout lần hai khỏi hệ số phạt 0,01.

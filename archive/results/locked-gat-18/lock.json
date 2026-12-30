@@ -1,0 +1,46 @@
+{
+  "model": "transfer_gat_hard_consistent",
+  "epoch": 16,
+  "training_refs": {
+    "13": "minhgia2026/apkdetect-transfer-winter-field/1",
+    "42": "minhgia2026/apkdetect-transfer-winter-field/1",
+    "2026": "tamnp2807/apkdetect-transfer-silver-brook/1"
+  },
+  "thresholds": {
+    "13": {
+      "max_f1_probability": 0.8939965958020313,
+      "logit_caps": {
+        "1": 1.3124608993530276,
+        "3": 0.21702861785888675,
+        "5": -0.6479046940803527
+      }
+    },
+    "42": {
+      "max_f1_probability": 0.9860776625378218,
+      "logit_caps": {
+        "1": 2.509423732757569,
+        "3": 1.4192224740982058,
+        "5": 0.5623738765716554
+      }
+    },
+    "2026": {
+      "max_f1_probability": 0.8827716515417403,
+      "logit_caps": {
+        "1": 3.4406342506408696,
+        "3": 0.7131079435348512,
+        "5": -0.08776688575744628
+      }
+    }
+  },
+  "saved_hashes": {
+    "transfer_gat_hard_consistent/seed_13/metrics/predictions.parquet": "1dbdf4857d0e966c363250dc7d80089cc98e0b057c2994eb0e6dbd97b94c8a8c",
+    "transfer_gat_hard_consistent/seed_13/checkpoints/checkpoint.json": "eff691fc40ec37d3a1fc32498dc0e30dbc6d63cdd0fc460b81e4a20407269610",
+    "transfer_gat_hard_consistent/seed_13/checkpoints/checkpoint.safetensors": "da89dd2b6eaf5c674549cbae0e57795e96215e95468ef4a85c9060e2468361a0",
+    "transfer_gat_hard_consistent/seed_42/metrics/predictions.parquet": "efcc08d30af9b3e846627b7f840f6a15efb27af40cf981eb8fedf0d5a3a509f9",
+    "transfer_gat_hard_consistent/seed_42/checkpoints/checkpoint.json": "5f257b5d7bd6acdcab80c91caabe3bdebf9a4b8e9b55dc0d76c55ef5329c7ded",
+    "transfer_gat_hard_consistent/seed_42/checkpoints/checkpoint.safetensors": "193d5b01cb2f1f4f58ffd8875572cd49f2d28a622595f718f154fa58d07b5594",
+    "transfer_gat_hard_consistent/seed_2026/metrics/predictions.parquet": "e8d467148b5691eb06acd4b4c87e1278b4142d12fee8aca62941de05caa0bcb5",
+    "transfer_gat_hard_consistent/seed_2026/checkpoints/checkpoint.json": "20d31ef88038044413d0af2308e0d78b01397c1710372179a0b87d6d782bf11c",
+    "transfer_gat_hard_consistent/seed_2026/checkpoints/checkpoint.safetensors": "859821a22141ba481f349b4971191eeb3cd0c244fba8bfcb363420e91dd87247"
+  }
+}

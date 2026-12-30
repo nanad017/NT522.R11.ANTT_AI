@@ -27,4 +27,4 @@ Các cột phần trăm dưới đây dùng [ngưỡng khóa trên validation](f
 
 Ở max-F1, Hard Consistent phát hiện thêm trung bình 1,67 malware và tạo thêm 10 báo động giả mỗi seed. ΔTPR +0,40 điểm phần trăm (CI 95% từ −0,32 đến +1,12), ΔFPR +2,05 điểm (từ +1,23 đến +3,08). [Chẩn đoán ROC](roc-diagnostic.csv) riêng trên APK có mã cho TPR 5,90% so với 8,29% của B2 ở trần FPR thực nghiệm 3%. Không dùng ROC test để chọn ngưỡng triển khai.
 
-Validation chỉ có 21 malware có mã, test có 209. Kết quả này giới hạn kết luận từ [so sánh validation](../../docs/research/fpr-17.md). Test lịch sử đã dùng cho baseline. Muốn kiểm chứng hướng tiếp theo cần cohort độc lập, tránh điều chỉnh lại theo nhãn test. [Chi phí](../cost-17/README.md) chỉ dùng tham khảo.
+Validation chỉ có 21 malware có mã, test có 209. Kết quả này giới hạn kết luận từ [so sánh validation](../../archive/research/fpr-17.md). Test lịch sử đã dùng cho baseline. Muốn kiểm chứng hướng tiếp theo cần cohort độc lập, tránh điều chỉnh lại theo nhãn test. [Chi phí](../cost-17/README.md) chỉ dùng tham khảo.

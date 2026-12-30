@@ -121,7 +121,7 @@ def stage(k):
         )
     )
     rates = pd.read_csv(
-        "results/fpr-17/final/validation-logit-rates.csv", float_precision="round_trip"
+        "archive/results/fpr-17/final/validation-logit-rates.csv", float_precision="round_trip"
     )
     lock = {}
     manifest = {}

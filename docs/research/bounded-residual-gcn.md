@@ -58,4 +58,4 @@ Trên 661 APK có mã, B3 đạt PR-AUC 0,5314 so với B2 0,5339. Trên 242 APK
 
 ### Tiếp nối ngày 17/12
 
-[Recall-16](recall-16.md) đã hoàn tất. [Thí nghiệm nhất quán node](node-17.md) đã gửi hai kernel validation. [Các lựa chọn tiếp theo](directions.md) ưu tiên cải thiện xếp hạng ở FPR thấp.
+[Recall-16](../../archive/research/recall-16-protocol.md) đã hoàn tất. [Thí nghiệm nhất quán node](../../archive/research/node-17.md) đã gửi hai kernel validation. [Các lựa chọn tiếp theo](directions.md) ưu tiên cải thiện xếp hạng ở FPR thấp.

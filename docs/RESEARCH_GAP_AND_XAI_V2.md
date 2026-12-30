@@ -87,4 +87,4 @@ Tất cả thử nghiệm thiết kế và ablation chọn cấu hình đều ch
 - **Phương án 1 (giữ kiến trúc):** non-inferior về PR-AUC so với đúng backbone (mục 2.6) và cải thiện có ý nghĩa (CI 95 % ghép cặp không chứa 0) ở ít nhất một metric chính mà không làm xấu đi có ý nghĩa các metric chính còn lại.
 - **Phương án 2 (mô hình mới):** nằm trên Pareto front của toàn bộ GNN, PR-AUC không kém GNN baseline tốt nhất (GCN 0,8434 theo công thức cố định) quá δ.
 
-[Thiết kế MBFT và ConceptGINE đã lưu](../archive/research/concept-designs.md). [Hướng hiện tại](research/directions.md) dùng B2 làm đối chứng. [Thử nghiệm nhất quán node](research/node-17.md) chỉ phân tích validation trước khi quyết định chấm test.
+[Thiết kế MBFT và ConceptGINE đã lưu](../archive/research/concept-designs.md). [Hướng hiện tại](research/directions.md) dùng B2 làm đối chứng. [Thử nghiệm nhất quán node](../archive/research/node-17.md) chỉ phân tích validation trước khi quyết định chấm test.

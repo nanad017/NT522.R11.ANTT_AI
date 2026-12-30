@@ -2,7 +2,7 @@
 set -euo pipefail
 K=${1:-/run/media/odixe/ORICO/apkdetect/kaggle}
 C=$K/xai-v2-collected
-out=results/node-17
+out=archive/results/node-17
 export PYTHONPATH="$PWD/src:$PWD/scripts"
 repair_paths=$(python scripts/audit_validation_repair.py "$K" node)
 mapfile -t repairs <<< "$repair_paths"

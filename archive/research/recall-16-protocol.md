@@ -1,6 +1,6 @@
 # Recall-16, kết luận ngày 17/12/2026
 
-Đã hoàn tất 10 cấu hình × 3 seed, kiểm toán đủ 46 báo cáo phục hồi. Dừng Group DRO và bộ nhớ cặp theo cấu hình đã thử. [Thiết kế, biên nhận và kiểm tra chấm bù](../../archive/research/recall-16.md) · [So sánh trần FPR](directions.md).
+Đã hoàn tất 10 cấu hình × 3 seed, kiểm toán đủ 46 báo cáo phục hồi. Dừng Group DRO và bộ nhớ cặp theo cấu hình đã thử. [Thiết kế, biên nhận và kiểm tra chấm bù](recall-16.md) · [So sánh trần FPR](../../docs/research/directions.md).
 
 ## Hai đối chứng còn hữu ích
 
@@ -41,12 +41,12 @@ Mỗi ô là TPR / FPR (%) trung bình ba seed trên 903 APK test. Với max-F2,
 
 ## Kết quả detection sau khi thu đủ 10 kernel
 
-[Bảng detection](../../results/recall-16/DETECTION.md) và [thay đổi theo APK](../../results/recall-16/paired-changes.csv) có đủ ba seed của cả mười cấu hình. Trong số các biến thể mới, gcn_s035_sqrt có PR-AUC cao nhất (0,8487). Chênh lệch với GCN là +0,0054 (CI 95% −0,0068 đến +0,0173), với B3 là +0,0097 (−0,0012 đến +0,0211). Cả hai đạt tiêu chí không thua kém δ = 0,01, chưa chứng minh vượt trội. So với B3, trên test ba seed cộng lại chỉ thêm ròng sáu TP và tám FP ở nhóm có mã.
+[Bảng detection](../results/recall-16/DETECTION.md) và [thay đổi theo APK](../results/recall-16/paired-changes.csv) có đủ ba seed của cả mười cấu hình. Trong số các biến thể mới, gcn_s035_sqrt có PR-AUC cao nhất (0,8487). Chênh lệch với GCN là +0,0054 (CI 95% −0,0068 đến +0,0173), với B3 là +0,0097 (−0,0012 đến +0,0211). Cả hai đạt tiêu chí không thua kém δ = 0,01, chưa chứng minh vượt trội. So với B3, trên test ba seed cộng lại chỉ thêm ròng sáu TP và tám FP ở nhóm có mã.
 
 gcn_s02_dro_memory tăng TPR test từ 49,44% của B2 lên 68,99%, đồng thời FPR tăng từ 1,78% lên 18,62% và PR-AUC giảm từ 0,8534 xuống 0,7139. Riêng nhóm có mã tăng ròng 217 TP và 206 FP qua ba seed. Tiếp tục giữ đối chứng B2. Các so sánh trên test mang tính thăm dò.
 
 ## Kết luận sau phục hồi
 
-[Bảng XAI](../../results/recall-16/leaderboard_v2.md) có 20 GNN đủ ba seed. gcn_s035_sqrt_memory đạt T1 ΔC 0,0272 và T2 ΔC 0,2459, thấp hơn B2 (0,0664 và 0,3892). Biến thể này cũng có TPR thấp hơn và FPR cao hơn B2.
+[Bảng XAI](../results/recall-16/leaderboard_v2.md) có 20 GNN đủ ba seed. gcn_s035_sqrt_memory đạt T1 ΔC 0,0272 và T2 ΔC 0,2459, thấp hơn B2 (0,0664 và 0,3892). Biến thể này cũng có TPR thấp hơn và FPR cao hơn B2.
 
 Trong mười biến thể mới, gcn_s035_sqrt có PR-AUC cao nhất và cả bốn chỉ số XAI chính trung bình cao hơn B2. TPR chỉ tăng từ 49,44% lên 49,52% trong khi FPR tăng từ 1,78% lên 2,60%. Giữ B2 làm đối chứng. Các chênh lệch trên test là mô tả, chưa chứng minh cải thiện có ý nghĩa thống kê.

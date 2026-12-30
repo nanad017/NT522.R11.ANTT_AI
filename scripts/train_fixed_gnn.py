@@ -94,6 +94,15 @@ def worker(args: argparse.Namespace) -> None:
         from android_models.training.transfer_fixed import transfer_hooks
 
         hooks = transfer_hooks(kind, cfg)
+    elif kind.startswith("late_b2_"):
+        from android_models.training.late_b2 import late_hooks
+
+        hooks = late_hooks(kind, cfg, methods["gcn_res64_s02"])
+        cfg["resume_from"] = str(args.output / kind / run_name / "checkpoints/epochs/epoch_11")
+    elif kind.startswith("hc18_"):
+        from android_models.training.hardcons_fixed import hardcons_hooks
+
+        hooks = hardcons_hooks(kind, cfg)
     elif kind in {"gsat_gine", "gsat_gine_sc", "dual_channel_gine"}:
         from android_models.training.gsat_fixed import gsat_hooks
 

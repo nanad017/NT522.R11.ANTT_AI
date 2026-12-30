@@ -2,7 +2,7 @@
 # Collectors must be finished before this validation-only aggregation.
 set -euo pipefail
 K=${1:-/run/media/odixe/ORICO/apkdetect/kaggle}
-out=results/fpr-17/final
+out=archive/results/fpr-17/final
 export PYTHONPATH="$PWD/src:$PWD/scripts"
 repair_paths=$(python scripts/audit_validation_repair.py "$K" fpr)
 mapfile -t repairs <<< "$repair_paths"

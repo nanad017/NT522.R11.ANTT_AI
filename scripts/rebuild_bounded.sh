@@ -6,7 +6,7 @@ C=$K/xai-v2-collected
 out=results/bounded-16
 export PYTHONPATH="$PWD/src:$PWD/scripts"
 if [[ ${2:-} == --recall ]]; then
-    out=results/recall-16
+    out=archive/results/recall-16
     if [[ ${3:-} == --locked-test ]]; then
         out=results/locked-17
     fi
